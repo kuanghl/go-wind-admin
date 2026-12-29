@@ -1,0 +1,20 @@
+node_modules
+
+# Output
+/.svelte-kit
+/build
+/.output
+/test-results
+/playwright-report
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env（.env / .env.development / .env.production 为本仓共享配置，需提交）
+.env.local
+.env.*.local
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*

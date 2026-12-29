@@ -1,0 +1,13 @@
+{
+  "moduleName": "登录策略",
+  "targetId": "目标标识",
+  "type": "限制类型",
+  "method": "限制方式",
+  "value": "限制值",
+  "reason": "原因",
+  "createdAt": "创建时间",
+  "button": {
+    "create": "创建策略",
+    "update": "更新策略"
+  }
+}

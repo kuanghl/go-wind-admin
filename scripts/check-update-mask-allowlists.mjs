@@ -307,15 +307,16 @@ const REGISTRY = [
   },
 ];
 
-// The three application source trees.
+// The application source trees.
 const ROOTS = [
   'frontend/admin/react/src',
   'frontend/admin/vue-element/src',
   'frontend/admin/vue-vben/src',
+  'frontend/admin/svelte/src',
 ];
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.turbo', 'coverage']);
-const SCANNABLE_RE = /\.(ts|tsx|vue|js|jsx|mjs)$/;
+const SCANNABLE_RE = /\.(ts|tsx|vue|svelte|js|jsx|mjs)$/;
 
 // updateMask usages. \s spans newlines, so newline-wrapped literals are
 // caught too.

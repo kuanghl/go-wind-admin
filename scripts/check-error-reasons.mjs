@@ -61,6 +61,11 @@ const TABLES = [
     file: (lng) => `frontend/admin/vue-vben/src/locales/langs/${lng}/ui.json`,
     path: ['request', 'reason'],
   },
+  {
+    id: 'svelte',
+    file: (lng) => `frontend/admin/svelte/src/lib/locales/${lng}/_core/errors.json`,
+    path: ['reason'],
+  },
 ];
 
 // Deliberate per-frontend wording differences, pinned as-is. Register a
@@ -81,6 +86,11 @@ const RESOLVER_PINS = [
     frontend: 'vue-vben',
     file: 'frontend/admin/vue-vben/src/bootstrap.ts',
     patterns: [/'ui\.request\.'/, /`reason\.\$\{reason\}`/],
+  },
+  {
+    frontend: 'svelte',
+    file: 'frontend/admin/svelte/src/lib/core/errors.ts',
+    patterns: [/ns: 'errors'/, /`reason\.\$\{reason\}`/],
   },
 ];
 

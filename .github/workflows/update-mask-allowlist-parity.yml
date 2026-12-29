@@ -8,12 +8,14 @@ on:
       - 'frontend/admin/react/src/**'
       - 'frontend/admin/vue-element/src/**'
       - 'frontend/admin/vue-vben/src/**'
+      - 'frontend/admin/svelte/src/**'
       - 'scripts/check-update-mask-allowlists.mjs'
   pull_request:
     paths:
       - 'frontend/admin/react/src/**'
       - 'frontend/admin/vue-element/src/**'
       - 'frontend/admin/vue-vben/src/**'
+      - 'frontend/admin/svelte/src/**'
       - 'scripts/check-update-mask-allowlists.mjs'
 
 jobs:

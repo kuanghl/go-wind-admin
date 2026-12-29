@@ -29,6 +29,7 @@
 | react | 96 / 5.7 万（`react/src` 的 ts+tsx+css） | ProTable + DrawerForm + TanStack Query | `npm run typecheck` | 15888 |
 | vue-element | 102 / 7.1 万（`vue-element/src` 的 ts+vue+样式） | ProPage 配置驱动 + vxe-table + ElForm | `npx vue-tsc --noEmit` | 15777 |
 | vue-vben | 89 / 9.6 万（单包：framework 壳 3.8 万 + src 业务 5.5 万 + build-config 0.4 万） | VxeGrid + useVbenDrawer，Vben 5.x（已单包化） | `pnpm run typecheck` | 15666 |
+| svelte | 见 `frontend/admin/svelte/src` | Svelte 5 runes + SvelteKit 3 SPA + Tailwind v4 + shadcn-svelte，机制层复用 `@go-wind/admin-core` + 宿主 `src/lib/core` | `pnpm run typecheck` | 15900 |
 
 复测（在 `frontend/admin/` 下）：
 `find react/src -type f \( -name '*.ts' -o -name '*.tsx' \) | wc -l` 一类命令即可；vben 的规模要按
@@ -123,6 +124,7 @@ README 三个语言版本 15/13/13、教程 02/01/04 各 11/10/8。
 | react | `@go-wind/admin-react` | 常规构建包（lib + d.ts） |
 | vue-element | `@go-wind/admin-core` + `@go-wind/admin-element` | 常规构建包 |
 | vue-vben | `@go-wind/admin-vben` | **源码形态包**（宿主直接引其 `src/`，免 build） |
+| svelte | `@go-wind/admin-core` + 宿主 `src/lib/core` | 常规构建包（Svelte 绑定层在宿主内实现） |
 
 ### 消费要点（按端）
 

@@ -1,0 +1,31 @@
+{
+	"http": {
+		"401": {
+			"title": "401",
+			"description": "您尚未登录或登录状态已失效"
+		},
+		"403": {
+			"title": "403",
+			"description": "抱歉，您无权访问该页面"
+		},
+		"404": {
+			"title": "404",
+			"description": "抱歉，您访问的页面不存在"
+		},
+		"500": {
+			"title": "500",
+			"description": "抱歉，服务器出错了"
+		},
+		"offline": {
+			"title": "网络离线",
+			"description": "请检查网络连接后重试"
+		},
+		"comingSoon": {
+			"title": "即将上线",
+			"description": "功能建设中，敬请期待"
+		}
+	},
+	"backHome": "返回首页",
+	"back": "返回",
+	"retry": "重试"
+}

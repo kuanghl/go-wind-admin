@@ -34,6 +34,7 @@ server:
         - "http://localhost:15666"
         - "http://localhost:15777"
         - "http://localhost:15888"
+        - "http://localhost:15900"
     middleware:
       enable_logging: true
       enable_recovery: true

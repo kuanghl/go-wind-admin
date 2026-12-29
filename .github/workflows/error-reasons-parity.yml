@@ -13,6 +13,8 @@ on:
       - 'frontend/admin/vue-element/src/locales/**'
       - 'frontend/admin/vue-vben/src/locales/**'
       - 'frontend/admin/vue-vben/src/bootstrap.ts'
+      - 'frontend/admin/svelte/src/lib/locales/**'
+      - 'frontend/admin/svelte/src/lib/core/errors.ts'
       - 'scripts/check-error-reasons.mjs'
   pull_request:
     paths:
@@ -22,6 +24,8 @@ on:
       - 'frontend/admin/vue-element/src/locales/**'
       - 'frontend/admin/vue-vben/src/locales/**'
       - 'frontend/admin/vue-vben/src/bootstrap.ts'
+      - 'frontend/admin/svelte/src/lib/locales/**'
+      - 'frontend/admin/svelte/src/lib/core/errors.ts'
       - 'scripts/check-error-reasons.mjs'
 
 jobs:

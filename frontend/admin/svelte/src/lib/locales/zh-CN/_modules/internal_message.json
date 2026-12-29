@@ -1,0 +1,36 @@
+{
+  "moduleName": "站内信",
+  "title": "消息标题",
+  "status": "状态",
+  "type": "类型",
+  "categoryId": "分类",
+  "categoryName": "分类名称",
+  "content": "内容",
+  "senderName": "发送人",
+  "createdAt": "接收时间",
+  "readAt": "已读时间",
+  "recipientUserInbox": "收件箱",
+  "button": {
+    "create": "新建消息",
+    "markAsRead": "标记已读",
+    "markAllRead": "全部已读"
+  },
+  "drawer": {
+    "create": "创建消息",
+    "update": "更新消息"
+  },
+  "sendScope": "发送范围",
+  "sendScopeAll": "全员",
+  "sendScopeUsers": "指定用户",
+  "targetUsers": "接收用户",
+  "requiredTargetUsers": "请选择接收用户",
+  "senderSystem": "系统",
+  "publishSettings": "发布设置",
+  "backToList": "返回列表",
+  "saveDraft": "保存草稿",
+  "sendNow": "立即发送",
+  "sendAllWarning": "当前将向全员发送该消息，提交后立即生效。",
+  "unsavedTitle": "有未保存的修改",
+  "unsavedDesc": "离开当前页面将丢失未保存的内容，确定要离开吗？",
+  "leaveConfirm": "确定离开"
+}

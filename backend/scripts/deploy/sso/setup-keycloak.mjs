@@ -43,6 +43,7 @@ if (clients.length === 0) {
       'http://localhost:15888/auth/sso/callback',
       'http://localhost:15777/auth/sso/callback',
       'http://localhost:15666/auth/sso/callback',
+      'http://localhost:15900/auth/sso/callback',
     ],
     webOrigins: ['+'],
   }) });

@@ -1,0 +1,36 @@
+{
+  "moduleName": "Message",
+  "title": "Title",
+  "status": "Status",
+  "type": "Type",
+  "categoryId": "Category",
+  "categoryName": "Category Name",
+  "content": "Content",
+  "senderName": "Sender",
+  "createdAt": "Received At",
+  "readAt": "Read At",
+  "recipientUserInbox": "User Inbox",
+  "button": {
+    "create": "New Message",
+    "markAsRead": "Mark as Read",
+    "markAllRead": "Mark All Read"
+  },
+  "drawer": {
+    "create": "Create Message",
+    "update": "Update Message"
+  },
+  "sendScope": "Send To",
+  "sendScopeAll": "All Users",
+  "sendScopeUsers": "Selected Users",
+  "targetUsers": "Recipients",
+  "requiredTargetUsers": "Please select recipients",
+  "senderSystem": "System",
+  "publishSettings": "Publish Settings",
+  "backToList": "Back to List",
+  "saveDraft": "Save Draft",
+  "sendNow": "Send Now",
+  "sendAllWarning": "This message will be sent to all users immediately upon submission.",
+  "unsavedTitle": "Unsaved Changes",
+  "unsavedDesc": "Leaving this page will discard your unsaved changes. Continue?",
+  "leaveConfirm": "Leave"
+}

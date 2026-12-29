@@ -53,6 +53,7 @@ const FRONTENDS = [
   { id: 'react', dir: 'frontend/admin/react/src/router/modules', ext: '.tsx' },
   { id: 'vue-element', dir: 'frontend/admin/vue-element/src/router/routes/modules', ext: '.ts' },
   { id: 'vue-vben', dir: 'frontend/admin/vue-vben/src/router/routes/modules', ext: '.ts' },
+  { id: 'svelte', dir: 'frontend/admin/svelte/src/lib/router/modules', ext: '.ts' },
 ];
 
 // Contract paths that are knowingly absent from DefaultMenus: path → reason. They

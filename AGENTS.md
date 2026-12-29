@@ -14,7 +14,8 @@ backend/                    Go + Kratos + Ent（DI 手写装配 wiring_*.go，�
 frontend/admin/
 ├── react/                  React 19 + antd 6 + ProComponents + TanStack Query + zustand（机制层 = @go-wind/admin-react）
 ├── vue-element/            Vue 3 + Element Plus + vxe-table + TanStack vue-query + Pinia（机制层 = @go-wind/admin-core + @go-wind/admin-element）
-└── vue-vben/               Vben Admin 5.x 分层形态（src/ 应用 + framework/effects/layouts+plugins 业务热区；基座 = @go-wind/admin-vben 源码形态包）+ Ant Design Vue
+├── vue-vben/               Vben Admin 5.x 分层形态（src/ 应用 + framework/effects/layouts+plugins 业务热区；基座 = @go-wind/admin-vben 源码形态包）+ Ant Design Vue
+└── svelte/                 Svelte 5 + SvelteKit 3 SPA（adapter-static + Tailwind v4 + shadcn-svelte）+ @go-wind/admin-core
 docs/                       文档体系（总入口 docs/README.md：教程层 docs/tutorial/ + 参考层专题文档）
 ```
 
@@ -29,6 +30,7 @@ docs/                       文档体系（总入口 docs/README.md：教程层 
 | react | `npm run typecheck` | 15888 |
 | vue-element | `npx vue-tsc --noEmit`（或 `npm run type-check`） | 15777 |
 | vue-vben | `pnpm run typecheck` | 15666 |
+| svelte | `pnpm run typecheck` | 15900 |
 
 2026-09-07 起三端 typecheck 全部 0 错误。**门禁出现任何新报错，一律当作自己引入的 bug 修复**，不存在"可忽略的既有错误"。改完代码先跑门禁再声称完成。
 

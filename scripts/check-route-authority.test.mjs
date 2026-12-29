@@ -517,7 +517,7 @@ var RoutePathAliases = map[string]string{
 // A contract that is fully served by every frontend, so only the seed notices fire.
 function stateWith(seedSrc, contractRoutes) {
   const frontends = Object.fromEntries(
-    ['react', 'vue-element', 'vue-vben'].map((id) => [
+    ['react', 'vue-element', 'vue-vben', 'svelte'].map((id) => [
       id,
       [
         {
