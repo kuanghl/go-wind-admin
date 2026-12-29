@@ -21,6 +21,8 @@
     </router-view>
 
     <!-- 返回顶部按钮 -->
+    <LayoutFooter />
+
     <el-backtop target=".app-main">
       <SvgIcon icon="backtop" class="w-6 h-6" />
     </el-backtop>
@@ -34,6 +36,7 @@ import SvgIcon from "@/components/SvgIcon/index.vue";
 import { preferences, usePreferences } from "@go-wind/admin-element";
 import variables from "@/styles/variables.module.scss";
 import Error404 from "@/pages/core/error/404.vue";
+import LayoutFooter from "./LayoutFooter.vue";
 
 const { cachedViews } = toRefs(useTagsViewStore());
 const { tabbarPreferences } = usePreferences();
@@ -101,13 +104,28 @@ const currentComponent = (component: Component, route: RouteLocationNormalized) 
   return h(wrapper);
 };
 
-// 页面高度
+// 页面高度：full-content 占满视口；其余布局按实际是否显示顶栏/标签栏扣减
 const appMainHeight = computed(() => {
-  if (tabbarPreferences.value.enable) {
+  const layout = preferences.app.layout;
+  if (layout === 'full-content') return '100vh';
+
+  const hasHeader =
+    layout === 'header-nav' ||
+    layout === 'mixed-nav' ||
+    layout === 'sidebar-mixed-nav' ||
+    (layout === 'sidebar-nav' && preferences.header.enable);
+  const hasTags = tabbarPreferences.value.enable;
+
+  if (hasHeader && hasTags) {
     return `calc(100vh - ${variables["navbar-height"]} - ${variables["tags-view-height"]})`;
-  } else {
+  }
+  if (hasHeader) {
     return `calc(100vh - ${variables["navbar-height"]})`;
   }
+  if (hasTags) {
+    return `calc(100vh - ${variables["tags-view-height"]})`;
+  }
+  return '100vh';
 });
 
 // 页面切换动画名称

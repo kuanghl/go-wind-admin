@@ -10,19 +10,28 @@
       >
         <el-menu-item
           :index="resolvePath(item.path)"
+          :title="item.meta?.title ? translateRouteTitle(getMetaTitle(item.meta)) : undefined"
           :class="{ 'submenu-title-noDropdown': !isNest }"
           @mouseenter="prefetchRoute"
         >
           <SvgIcon :icon="getMetaIcon(item.meta) || 'menu'" :size="18" />
-          <span v-if="item.meta?.title" class="menu-title">
-            {{ translateRouteTitle(getMetaTitle(item.meta)) }}
-          </span>
+          <template v-if="item.meta?.title" #title>
+            <span class="menu-title">
+              {{ translateRouteTitle(getMetaTitle(item.meta)) }}
+            </span>
+          </template>
         </el-menu-item>
       </AppLink>
     </template>
 
     <!--【非叶子节点】有可见子节点 -->
-    <el-sub-menu v-else :index="resolvePath(item.path)" :data-path="item.path" teleported>
+    <el-sub-menu
+      v-else
+      :index="resolvePath(item.path)"
+      :data-path="item.path"
+      :title="item.meta?.title ? translateRouteTitle(getMetaTitle(item.meta)) : undefined"
+      teleported
+    >
       <template #title>
         <template v-if="item.meta">
           <SvgIcon :icon="getMetaIcon(item.meta) || 'menu'" :size="18" />
@@ -172,11 +181,22 @@ function prefetchRoute() {
 .el-menu--collapse {
   .el-menu-item,
   .el-sub-menu > .el-sub-menu__title {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    padding: 0 !important;
+    margin: 4px 8px !important;
+
+    svg,
+    .iconify,
+    .el-icon,
     [class^="i-"] {
       width: 18px !important;
       min-width: 18px !important;
       height: 18px !important;
       font-size: 18px !important;
+      flex-shrink: 0 !important;
     }
 
     // 隐藏菜单文字（不依赖 .hideSidebar 类）

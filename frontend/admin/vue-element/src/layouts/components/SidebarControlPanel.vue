@@ -96,7 +96,7 @@ const { t } = useI18n();
     width: 32px;
     height: 32px;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
     color: var(--el-text-color-secondary);
     background: transparent;
     transition: background-color 0.2s ease, color 0.2s ease;

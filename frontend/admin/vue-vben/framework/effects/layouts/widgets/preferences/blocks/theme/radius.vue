@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { ToggleGroup, ToggleGroupItem } from '@vben-core/shadcn-ui';
-
 defineOptions({
-  name: 'PreferenceColorMode',
+  name: 'PreferenceRadius',
 });
 
-const modelValue = defineModel<string | undefined>('themeRadius', {
+const modelValue = defineModel<string | undefined>({
   default: '0.5',
 });
 
@@ -19,20 +17,30 @@ const items = [
 </script>
 
 <template>
-  <ToggleGroup
-    v-model="modelValue"
-    class="gap-2"
-    size="sm"
-    type="single"
-    variant="outline"
-  >
-    <template v-for="item in items" :key="item.value">
-      <ToggleGroupItem
-        :value="item.value"
-        class="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground h-7 w-16 rounded-sm"
+  <div class="grid w-full grid-cols-5 gap-2">
+    <button
+      v-for="item in items"
+      :key="item.value"
+      type="button"
+      :class="
+        item.value === modelValue
+          ? 'border-primary bg-primary/5 ring-primary/20 ring-2'
+          : 'border-border hover:border-primary/40 hover:bg-muted/30'
+      "
+      class="relative flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border p-2 transition-all"
+      @click="modelValue = item.value"
+    >
+      <span
+        :style="{ borderRadius: `${item.value}rem` }"
+        class="border-primary/50 bg-primary/10 h-6 w-full border"
+      ></span>
+      <span class="text-muted-foreground text-[10px]">{{ item.value }}rem</span>
+      <span
+        v-if="item.value === modelValue"
+        class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] font-bold shadow"
       >
-        {{ item.label }}
-      </ToggleGroupItem>
-    </template>
-  </ToggleGroup>
+        ✓
+      </span>
+    </button>
+  </div>
 </template>

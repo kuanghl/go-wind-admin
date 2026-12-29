@@ -1,10 +1,10 @@
-import { useMemo, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Menu } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { usePreferencesStore } from '@go-wind/admin-react';
-import { getIconFromName } from '../../utils/iconResolver';
+import { useAntdMenuItems } from '../../hooks/useAntdMenuItems';
 import ControlPanel from './ControlPanel';
 import './SiderMenu.style.less';
 
@@ -26,8 +26,7 @@ export const Index = ({
   onOpenChange,
 }: SiderMenuProps) => {
   const navigate = useNavigate();
-  const { i18n, t } = useTranslation();
-  const { t: tRoutes } = useTranslation('routes');
+  const { t } = useTranslation();
 
   const preferences = usePreferencesStore((state) => state.preferences);
   const setPreferences = usePreferencesStore((state) => state.setPreferences);
@@ -35,7 +34,6 @@ export const Index = ({
   // 从 preferences 获取侧边栏配置
   const sidebarConfig = preferences.sidebar;
   const sidebarCollapsed = sidebarConfig?.collapsed ?? false;
-  const collapsedShowTitle = sidebarConfig?.collapsedShowTitle ?? false;
   const expandOnHover = sidebarConfig?.expandOnHover ?? true;
   const sidebarEnable = sidebarConfig?.enable ?? true;
   const sidebarHidden = sidebarConfig?.hidden ?? false;
@@ -53,37 +51,7 @@ export const Index = ({
   const [isHovering, setIsHovering] = useState(false);
 
   // 转换菜单数据为 Ant Design Menu items 格式
-  const menuItems = useMemo(() => {
-    /**
-     * 翻译菜单标题
-     * @param label - 可能是 i18n key 或普通文本
-     * @returns 翻译后的文本
-     */
-    const translateLabel = (label: string | undefined): string => {
-      if (!label) return '';
-      // 处理 'menu:xxx' 或 'routes:xxx' 前缀的 i18n key
-      if (label.startsWith('menu:') || label.startsWith('routes:')) {
-        const keyName = label.includes(':') ? label.substring(label.indexOf(':') + 1) : label;
-        return tRoutes(keyName, { defaultValue: label });
-      }
-      // 否则直接尝试翻译（可能已经是简化的 key）
-      const commonHit = t(label, label);
-      if (commonHit !== label) return commonHit;
-      // 后端菜单 meta.title 无前缀、用 vue 端种子键位（menu.* / page.*），
-      // 按 routes 命名空间的嵌套种子键兜底（routes.json 的 menu/page 段）
-      return tRoutes(label, { defaultValue: label });
-    };
-
-    const transformItem = (items: any[]): any[] => {
-      return items.map((item) => ({
-        key: item.path || item.key,
-        icon: getIconFromName(item.icon),
-        label: translateLabel(item.name || item.label), // 翻译标题
-        children: item.children ? transformItem(item.children) : undefined,
-      }));
-    };
-    return transformItem(menuData);
-  }, [menuData, t, i18n.language]); // 添加 i18n.language 依赖，语言切换时重新翻译
+  const menuItems = useAntdMenuItems(menuData);
 
   // 菜单点击
   const handleMenuClick = useCallback(
@@ -108,8 +76,8 @@ export const Index = ({
     ? !isHovering // 自动模式：只看 hover 状态
     : sidebarCollapsed; // 手动模式：看 collapsed 状态
 
-  // 折叠到"只留图标"的判据（collapsedShowTitle=true 时折叠仍显示站名，不走这套收缩几何）
-  const titleStashed = isCollapsed && !collapsedShowTitle;
+  // 折叠态统一按 48px 图标栏收缩（设计规范 §2.6：react/ele 不实现 collapsedShowTitle）
+  const titleStashed = isCollapsed;
 
   // 计算侧边栏宽度
   const sidebarWidth = isCollapsed ? 48 : (sidebarConfig?.width ?? 224);
@@ -241,15 +209,14 @@ export const Index = ({
             openKeys={openKeys}
             onOpenChange={onOpenChange}
             onClick={handleMenuClick}
-            items={menuItems}
+            items={menuItems as any}
             style={{
               background: 'transparent',
               borderInlineEnd: 'none',
               width: '100%',
             }}
             theme={isDark ? 'dark' : 'light'}
-            // 当 collapsedShowTitle=true 时，覆盖默认的折叠样式
-            className={collapsedShowTitle && isCollapsed ? 'menu-collapsed-show-title' : ''}
+            className={`nav-style-${preferences.navigation?.styleType ?? 'rounded'}`}
           />
         </div>
       </div>

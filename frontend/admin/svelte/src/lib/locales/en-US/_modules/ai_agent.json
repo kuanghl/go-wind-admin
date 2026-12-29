@@ -102,7 +102,7 @@
     "scriptLanguage": "Language",
     "scriptSource": "Script Source",
     "scriptHint": "Define execute(); read the context via __get_ctx() (tables keyed by node id) and write outputs via __set_ctx(k, v) (refer as {'{{'}nodeId.field{'}'})",
-    "scriptSandboxHint": "Runs in a server-side sandbox (5s timeout, restricted modules); source is NOT a template — {'{{'}...{'}'} executes as script syntax",
+    "scriptSandboxHint": "Runs in a server-side sandbox (5s timeout, restricted modules); source is NOT a template: {'{{'}...{'}'} executes as script syntax",
     "subflowApp": "Target App",
     "subflowAppPlaceholder": "Choose the Agent app to embed",
     "subflowVarName": "Sub input",

@@ -5,6 +5,7 @@ import { initTenant } from './tenant.svelte';
 import { initRequestClient } from './request';
 import { initAuthRestore } from './auth.svelte';
 import { initLock } from '#lib/stores/lock.svelte.js';
+import { restoreTabs } from '#lib/stores/tabs.svelte.js';
 
 let started = false;
 
@@ -14,6 +15,7 @@ export async function bootstrap(): Promise<void> {
 
 	initPreferences();
 	setLocale(preferences.locale || getLocale());
+	restoreTabs();
 	initTenant();
 	initLock();
 	initRequestClient();

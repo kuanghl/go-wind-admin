@@ -38,6 +38,7 @@
 	let docsBase = $state<Row | null>(null);
 	let docs = $state<Row[]>([]);
 	let docsLoading = $state(false);
+	let docsError = $state<string | null>(null);
 	let docName = $state('');
 	let docContent = $state('');
 	let uploading = $state(false);
@@ -56,12 +57,14 @@
 
 	async function loadDocs(baseId: string): Promise<void> {
 		docsLoading = true;
+		docsError = null;
 		try {
 			const resp = await apiClient.aiKnowledgeBaseService.ListDocs({ baseId });
 			docs = (resp.items ?? []) as Row[];
 		} catch (error) {
 			console.error('[AiKnowledge] list docs failed:', error);
-			toast.error(getErrorMsg(error) || tk('fetchFailed'));
+			docsError = getErrorMsg(error) || tk('fetchFailed');
+			toast.error(docsError);
 		} finally {
 			docsLoading = false;
 		}
@@ -267,6 +270,8 @@
 					columns={docColumns}
 					rows={docs}
 					loading={docsLoading}
+					error={docsError}
+					onRetry={() => { if (docsBase?.id) void loadDocs(String(docsBase.id)); }}
 					total={docs.length}
 					page={1}
 					pageSize={Math.max(10, docs.length)}

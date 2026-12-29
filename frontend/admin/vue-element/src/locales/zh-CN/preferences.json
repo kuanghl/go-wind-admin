@@ -181,5 +181,30 @@
       "restoreMaximize": "退出最大化",
       "openInNewWindow": "在新窗口打开"
     }
+  },
+  "ui": {
+    "resetDone": "已恢复默认偏好设置",
+    "themeMode": "显示模式",
+    "themeModeHint": "选择浅色、深色或跟随系统",
+    "accentHint": "点击色块即可切换全局主色",
+    "customColor": "自定义颜色",
+    "radiusHint": "调整组件与卡片的圆角大小",
+    "otherHint": "色觉辅助显示模式",
+    "layoutModeHint": "选择整体导航布局",
+    "contentWidthHint": "内容区宽度策略",
+    "sidebarHint": "导航侧栏显示与宽度",
+    "headerHint": "顶部导航栏显示与行为",
+    "navHint": "菜单样式与展开方式",
+    "breadcrumbHint": "面包屑导航显示项",
+    "tabbarHint": "多标签页行为与风格",
+    "widgetsHint": "顶栏快捷部件与设置入口",
+    "footerHint": "底部信息与版权",
+    "shortcutKeysHint": "启用或关闭全局快捷键",
+    "languageHint": "切换界面显示语言",
+    "behaviorHint": "标题、水印与更新检查",
+    "transitionHint": "页面切换进度、加载态与动画",
+    "summary": "当前预览",
+    "disabledByLayout": "当前布局下不适用",
+    "headerModeFixed": "当前端顶栏固定吸顶显示"
   }
 }

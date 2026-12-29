@@ -2,6 +2,14 @@
   <div class="layout-wrapper">
     <component :is="currentLayoutComponent" />
     <PreferencesPanel :open="settingsVisible" @close="settingsVisible = false" />
+    <ElTooltip v-if="showFloatingSettings" :content="$t('common.header.settings')" placement="left">
+      <ElButton
+        class="layout-floating-settings"
+        circle
+        :icon="Setting"
+        @click="settingsVisible = true"
+      />
+    </ElTooltip>
     <LockScreen :avatar="avatar" @to-login="handleLockToLogin" />
     <!-- 热更新检测：组件内按 preferences.app.enableCheckUpdates 自行门控 -->
     <CheckUpdates />
@@ -10,9 +18,10 @@
 
 <script setup lang="ts">
 import { useRoute, useRouter } from "vue-router";
+import { ElButton, ElTooltip } from "element-plus";
+import { Setting } from "@element-plus/icons-vue";
 
-import { PreferencesPanel } from '@go-wind/admin-element';
-import { LayoutType, preferences } from "@go-wind/admin-element";
+import { LayoutType, preferences, preferencesManager } from "@go-wind/admin-element";
 import { useAuth } from "@go-wind/admin-element";
 import { useAppUserStore } from '@go-wind/admin-element';
 import { useLockStore } from '@/stores';
@@ -22,12 +31,25 @@ import { useLayout } from "./useLayout";
 import LeftLayout from "./LeftLayout.vue";
 import TopLayout from "./TopLayout.vue";
 import MixLayout from "./MixLayout.vue";
+import FullContentLayout from "./FullContentLayout.vue";
 import LockScreen from "@/components/LockScreen/index.vue";
 import CheckUpdates from "@/components/CheckUpdates/index.vue";
+import PreferencesPanel from "./PreferencesPanel/index.vue";
 
 const route = useRoute();
 const router = useRouter();
 const { currentLayout } = useLayout();
+
+// 迁移旧偏好：当前端未实现双列菜单，统一回退为混合导航
+watch(
+  () => preferences.app.layout,
+  (layout) => {
+    if (layout === 'sidebar-mixed-nav') {
+      preferencesManager.updatePreferences({ app: { layout: 'mixed-nav' } });
+    }
+  },
+  { immediate: true },
+);
 const userStore = useAppUserStore();
 const authStore = useAuth();
 const lockStore = useLockStore();
@@ -48,6 +70,9 @@ async function handleLockToLogin() {
 
 // 设置面板可见性（全局状态）
 const settingsVisible = ref(false);
+const showFloatingSettings = computed(
+  () => preferences.app.layout !== 'full-content' && !preferences.header.enable,
+);
 
 // 内容区刷新状态（true 表示正在刷新，用于清理 wrapperMap）
 const contentRefreshing = ref(false);
@@ -68,7 +93,10 @@ const currentLayoutComponent = computed(() => {
     case "header-nav":
       return TopLayout;
     case "mixed-nav":
+    case "sidebar-mixed-nav":
       return MixLayout;
+    case "full-content":
+      return FullContentLayout;
     default:
       return LeftLayout;
   }
@@ -79,5 +107,15 @@ const currentLayoutComponent = computed(() => {
 .layout-wrapper {
   width: 100%;
   height: 100%;
+}
+</style>
+
+<style lang="scss">
+.layout-floating-settings {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  box-shadow: var(--el-box-shadow-light);
 }
 </style>

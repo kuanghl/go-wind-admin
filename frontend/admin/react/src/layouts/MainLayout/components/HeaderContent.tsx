@@ -246,6 +246,7 @@ interface HeaderContentProps {
   onToggleTheme: (event?: React.MouseEvent<HTMLElement>) => void;
   onOpenSettings: () => void;
   menuData: any[];
+  leading?: React.ReactNode;
   widgetConfig: {
     fullscreen: boolean;
     globalSearch: boolean;
@@ -269,6 +270,7 @@ export const HeaderContent = ({
   onToggleTheme,
   onOpenSettings,
   menuData,
+  leading,
   widgetConfig,
 }: HeaderContentProps) => {
   const { t } = useI18n('common');
@@ -528,7 +530,7 @@ export const HeaderContent = ({
     color: 'var(--ant-color-text-secondary)',
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: 'var(--ant-border-radius, 8px)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -672,7 +674,7 @@ export const HeaderContent = ({
                     display: 'flex',
                     alignItems: 'center',
                     padding: '9px 8px',
-                    borderRadius: 8,
+                    borderRadius: 'var(--ant-border-radius, 8px)',
                     cursor: 'pointer',
                     gap: 10,
                   }}
@@ -920,7 +922,8 @@ export const HeaderContent = ({
         justifyContent: 'space-between',
       }}
     >
-      {/* ========== 左侧区域：折叠按钮 + 刷新 + 面包屑 ========== */}
+      {/* ========== 左侧区域：可被顶部导航布局替换为品牌 + 一级菜单 ========== */}
+      {leading ?? (
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1, minWidth: 0 }}>
         {/* 隐藏/显示侧边栏 */}
         {widgetConfig.sidebarToggle && (
@@ -1035,6 +1038,7 @@ export const HeaderContent = ({
         />
         </div>
       </div>
+      )}
 
       {/* ========== 右侧区域：搜索 + 设置 + 主题 + 语言 + 全屏 + 通知 + 头像 ========== */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>

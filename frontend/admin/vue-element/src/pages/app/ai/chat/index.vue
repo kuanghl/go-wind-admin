@@ -482,7 +482,7 @@ function handleNewConversation() {
   // 暗色实测 0 0 12px 72% 黑 —— 正是 _dark-mode.scss 给 .el-card 定档时点名"会在窄间距卡片间
   // 叠出黑缝"的那一档，而会话列表卡与对话卡之间的缝就是窄间距。
   border: 1px solid var(--gowind-card-border);
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   box-shadow: var(--gowind-card-shadow);
 }
 
@@ -570,7 +570,7 @@ function handleNewConversation() {
   align-items: center;
   padding: 7px 10px;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   transition: background-color 0.15s ease;
 
   & + & {
@@ -776,7 +776,7 @@ function handleNewConversation() {
   font-size: 14px;
   line-height: 1.7;
   overflow-wrap: break-word;
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
 }
 
 .msg__bubble--user {
@@ -865,7 +865,7 @@ function handleNewConversation() {
   margin: 0 auto;
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color);
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -1043,7 +1043,7 @@ function handleNewConversation() {
 
   :deep(img) {
     max-width: 100%;
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
   }
 
   :deep(code) {
@@ -1061,7 +1061,7 @@ function handleNewConversation() {
     overflow-x: auto;
     background: var(--el-bg-color);
     border: 1px solid var(--el-border-color-lighter);
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
 
     &:last-child {
       margin-bottom: 0;
@@ -1108,7 +1108,7 @@ function handleNewConversation() {
   font-size: 12px;
   line-height: 1.5;
   border: 1px dashed var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   background: var(--el-fill-color-lighter);
 }
 

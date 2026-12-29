@@ -47,7 +47,7 @@
   "smsChannelHint": "只用来挑服务商账号与签名；留空取第一条启用的短信渠道",
   "smsTemplateCode": "短信模板 ID",
   "smsTemplateCodeHint": "服务商侧审核通过的验证码模板：阿里云正文含 ${code}，腾讯云正文含 {1}。短信没有自由文本通道，系统只往这个模板里填验证码",
-  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页——请到规则页为具体事件配置",
+  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页，请到规则页为具体事件配置",
   "requiredWebhookUrl": "Webhook 地址必填",
   "requiredSmsTemplateCode": "短信模板 ID 必填",
   "webhookUrlHint": "投递时 POST 一份 JSON 到这个地址。内网/环回地址默认拒发（SSRF 防护），确需打到内网服务时设环境变量 NOTIFICATION_WEBHOOK_ALLOW_PRIVATE=1 放行",

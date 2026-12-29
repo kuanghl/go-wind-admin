@@ -1,0 +1,28 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_ADDRESS} {
+	# 后端管理 API（同源，无浏览器跨域）
+	handle /admin/* {
+		reverse_proxy admin-service:7788
+	}
+
+	# SSE 事件流：flush_interval -1 立即刷新，避免事件积压/延迟
+	handle /events* {
+		reverse_proxy admin-service:7789 {
+			flush_interval -1
+		}
+	}
+
+	# 前端静态站点与 SPA fallback
+	handle {
+		reverse_proxy {$FRONTEND_HOST}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

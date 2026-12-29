@@ -606,7 +606,7 @@ defineExpose({
     border: 1px solid var(--gowind-card-border);
     /* 卡片圆角 12（§2.4 大容器用 LG）：与 ProSearch 同档，见那里的注；
        内层表格面仍按 proTableConfig 的 6px（外 > 内），骨架卡 .ts-table-card 是这里的镜像。 */
-    border-radius: 12px;
+    border-radius: var(--gowind-radius-card, 12px);
     box-shadow: var(--gowind-card-shadow);
   }
 

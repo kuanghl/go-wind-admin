@@ -25,6 +25,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 
 	let drawerOpen = $state(false);
 	let editing = $state<Row | null>(null);
@@ -40,6 +41,7 @@
 	let revisionsTarget = $state<Row | null>(null);
 	let revisions = $state<biservicev1_BiDashboardRevision[]>([]);
 	let revisionsLoading = $state(false);
+	let revisionsError = $state<string | null>(null);
 	let restoringId = $state<string | null>(null);
 
 	const kindLabel = (kind: unknown) => {
@@ -126,6 +128,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues: Record<string, string> = {};
 			if (searchValues.name) formValues.name = searchValues.name;
@@ -136,7 +139,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[BiManage] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -236,6 +240,7 @@
 	async function loadRevisions(dashboardId: string): Promise<void> {
 		revisionsLoading = true;
 		try {
+			revisionsError = null;
 			const resp = await apiClient.biDashboardService.ListRevisions({
 				dashboardId,
 				page: { page: 1, pageSize: 50 },
@@ -243,7 +248,8 @@
 			revisions = (resp.items ?? []) as biservicev1_BiDashboardRevision[];
 		} catch (error) {
 			console.error('[BiManage] list revisions failed:', error);
-			toast.error(getErrorMsg(error));
+			revisionsError = getErrorMsg(error);
+			toast.error(revisionsError);
 		} finally {
 			revisionsLoading = false;
 		}
@@ -315,7 +321,7 @@
 	</div>
 
 	<div class="flex items-center justify-between gap-2">
-		<div class="text-sm font-semibold text-gowind-primary">{t('routes.bi.manage')}</div>
+		<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{t('routes.bi.manage')}</h1>
 		<Button onclick={openCreate} disabled={loading}>
 			<AppIcon name="plus" size={15} />
 			{tc('actions.create')}
@@ -326,9 +332,11 @@
 		{columns}
 		{rows}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		onRetry={load}
 		onPageChange={(next) => {
 			page = next;
 			void load();
@@ -451,6 +459,8 @@
 						columns={revisionColumns}
 						rows={revisions as unknown as Row[]}
 						loading={revisionsLoading}
+						error={revisionsError}
+						onRetry={() => { if (revisionsTarget?.id) void loadRevisions(String(revisionsTarget.id)); }}
 						total={revisions.length}
 						page={1}
 						pageSize={Math.max(10, revisions.length)}

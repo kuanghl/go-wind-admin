@@ -1,0 +1,192 @@
+name: gowind-prod
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: Asia/Shanghai
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - app-tier
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - app-tier
+
+  minio:
+    image: chrislusf/seaweedfs:4.51
+    restart: unless-stopped
+    logging: *default-logging
+    volumes:
+      - ./runtime/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+      - seaweedfs-data:/data
+    command: server -dir=/data -filer -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json
+    networks:
+      - app-tier
+
+  admin-service:
+    image: ${IMAGE_PREFIX:-gowind}-admin:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: admin
+        APP_VERSION: ${IMAGE_TAG:-latest}
+        WITH_PRINT_BROWSER: ${WITH_PRINT_BROWSER:-0}
+    environment:
+      TZ: Asia/Shanghai
+      GOWIND_CRYPTO_KEY: ${GOWIND_CRYPTO_KEY}
+      GOWIND_PASSWORD_RSA_PRIVATE_KEY: ${PASSWORD_RSA_PRIVATE_KEY:-}
+      AUDIT_RETENTION_DAYS: ${AUDIT_RETENTION_DAYS:-180}
+      SCRIPT_HTTP_ALLOWED_DOMAINS: ${SCRIPT_HTTP_ALLOWED_DOMAINS:-}
+      NOTIFICATION_WEBHOOK_ALLOW_PRIVATE: ${NOTIFICATION_WEBHOOK_ALLOW_PRIVATE:-0}
+      SSO_OIDC_ISSUER: ${SSO_OIDC_ISSUER:-}
+      SSO_OIDC_CLIENT_ID: ${SSO_OIDC_CLIENT_ID:-}
+      SSO_OIDC_CLIENT_SECRET: ${SSO_OIDC_CLIENT_SECRET:-}
+      SSO_OIDC_REDIRECT_URL: ${SSO_OIDC_REDIRECT_URL:-}
+      SSO_OIDC_SCOPES: ${SSO_OIDC_SCOPES:-}
+      SSO_AUTO_CREATE: ${SSO_AUTO_CREATE:-}
+      SSO_TENANT_CODE: ${SSO_TENANT_CODE:-}
+    volumes:
+      - ./runtime/configs:/app/configs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7788/admin/v1/captcha || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - app-tier
+
+  react:
+    profiles: ["react"]
+    image: ${IMAGE_PREFIX:-gowind}-react:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    build:
+      context: ../../frontend/admin/react
+      dockerfile: scripts/deploy/Dockerfile
+      args:
+        VITE_PASSWORD_RSA_PUB: ${VITE_PASSWORD_RSA_PUB:-}
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+  vue-element:
+    profiles: ["vue-element"]
+    image: ${IMAGE_PREFIX:-gowind}-vue-element:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    build:
+      context: ../../frontend/admin/vue-element
+      dockerfile: scripts/deploy/Dockerfile
+      args:
+        VITE_PASSWORD_RSA_PUB: ${VITE_PASSWORD_RSA_PUB:-}
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+  vue-vben:
+    profiles: ["vue-vben"]
+    image: ${IMAGE_PREFIX:-gowind}-vue-vben:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    build:
+      context: ../../frontend/admin/vue-vben
+      dockerfile: scripts/deploy/Dockerfile
+      args:
+        VITE_PASSWORD_RSA_PUB: ${VITE_PASSWORD_RSA_PUB:-}
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+  svelte:
+    profiles: ["svelte"]
+    image: ${IMAGE_PREFIX:-gowind}-svelte:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *default-logging
+    build:
+      context: ../../frontend/admin/svelte
+      dockerfile: scripts/deploy/Dockerfile
+      args:
+        VITE_PASSWORD_RSA_PUB: ${VITE_PASSWORD_RSA_PUB:-}
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env (domain or :80)}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+      FRONTEND_HOST: ${FRONTEND:-react}:8080
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+volumes:
+  pg-data:
+  redis-data:
+  seaweedfs-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  app-tier:
+    driver: bridge

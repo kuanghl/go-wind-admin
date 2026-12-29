@@ -26,14 +26,14 @@
 	const TENANT_STATUSES = ['ON', 'OFF', 'EXPIRED', 'FREEZE'];
 
 	function localized(prefix: string, value: unknown): string {
-		if (!value) return '—';
+		if (!value) return '-';
 		const key = `pages.tenant.${prefix}.${String(value)}`;
 		const result = t(key);
 		return result === key ? String(value) : result;
 	}
 
 	function formatDateTime(value: unknown): string {
-		if (!value) return '—';
+		if (!value) return '-';
 		const d = new Date(String(value));
 		return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString();
 	}
@@ -58,6 +58,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 
 	let plans = $state<identityservicev1_Plan[]>([]);
 	let drawerOpen = $state(false);
@@ -214,6 +215,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues: Record<string, string> = {};
 			for (const key of Object.keys(searchValues)) {
@@ -232,7 +234,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[Tenant] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -528,9 +531,9 @@
 	</div>
 
 	<div class="flex items-center justify-between gap-2">
-		<div class="text-sm font-semibold text-gowind-primary">
+		<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">
 			{trashMode ? tk('trash') : t('routes.tenant.member')}
-		</div>
+		</h1>
 		<div class="flex items-center gap-2">
 			<Button
 				variant="outline"
@@ -558,9 +561,11 @@
 		{columns}
 		{rows}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		onRetry={load}
 		onPageChange={(next) => {
 			page = next;
 			void load();

@@ -31,13 +31,17 @@ const slots = useSlots();
 <template>
   <div
     :class="{
-      'hover:bg-accent': !slots.tip,
       'pointer-events-none opacity-50': disabled,
     }"
-    class="my-1 flex w-full items-center justify-between rounded-md px-2 py-1"
+    class="border-border/60 bg-background/60 my-1.5 flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2"
   >
-    <span class="flex items-center text-sm">
-      <slot></slot>
+    <span class="flex min-w-0 items-center gap-2 text-sm">
+      <span class="bg-primary/10 flex size-6 shrink-0 items-center justify-center rounded-md">
+        <span class="bg-primary size-2 rounded-full"></span>
+      </span>
+      <span class="truncate">
+        <slot></slot>
+      </span>
 
       <VbenTooltip v-if="slots.tip" side="bottom">
         <template #trigger>
@@ -46,6 +50,6 @@ const slots = useSlots();
         <slot name="tip"></slot>
       </VbenTooltip>
     </span>
-    <Input v-model="inputValue" class="h-8 w-[165px]" />
+    <Input v-model="inputValue" class="h-8 w-[150px]" />
   </div>
 </template>

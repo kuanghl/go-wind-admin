@@ -35,6 +35,7 @@
 	let taskPage = $state(1);
 	let taskPageSize = $state(10);
 	let taskLoading = $state(false);
+	let taskError = $state<string | null>(null);
 
 	let auditOpen = $state(false);
 	let auditTaskId = $state('');
@@ -61,6 +62,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 
 	let designerOpen = $state(false);
 	let designing = $state<Row | null>(null);
@@ -89,7 +91,7 @@
 		{
 			key: 'statusLabel',
 			label: tw('colStatus'),
-			formatter: (row) => String(row.auditAction ?? row.statusLabel ?? '—'),
+			formatter: (row) => String(row.auditAction ?? row.statusLabel ?? '-'),
 		},
 		{ key: 'createdAt', label: tw('colTime'), formatter: (row) => formatTime(row.createdAt) },
 	]);
@@ -103,7 +105,7 @@
 	]);
 
 	function formatTime(value: unknown): string {
-		if (!value) return '—';
+		if (!value) return '-';
 		const date = new Date(String(value));
 		return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 	}
@@ -111,6 +113,7 @@
 	async function loadTasks(): Promise<void> {
 		if (activeTab === 'DEFINITIONS') return;
 		taskLoading = true;
+		taskError = null;
 		try {
 			const resp = await apiClient.workflowService.GetMyTasks({
 				listType: activeTab,
@@ -121,7 +124,8 @@
 			taskTotal = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[Workflow] load my tasks failed:', error);
-			toast.error(getErrorMsg(error));
+			taskError = getErrorMsg(error);
+			toast.error(taskError);
 		} finally {
 			taskLoading = false;
 		}
@@ -129,6 +133,7 @@
 
 	async function loadDefinitions(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues = searchValues.code ? { code: searchValues.code } : {};
 			const query = new PaginationQuery({ paging: { page, pageSize }, formValues });
@@ -139,7 +144,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[Workflow] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -384,6 +390,7 @@
 	{/snippet}
 
 <div class="flex flex-col gap-4">
+	<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{t('routes.workflow.approvalCenter')}</h1>
 	<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-1.5 shadow-card">
 		<div class="flex flex-wrap gap-1">
 			{#each tabs as tab (tab.key)}
@@ -406,7 +413,7 @@
 
 	{#if activeTab === 'DEFINITIONS'}
 		<div class="flex items-center justify-between gap-2">
-			<div class="text-sm font-semibold text-gowind-primary">{tw('tabDefinitions')}</div>
+			<h2 class="text-base font-semibold tracking-tight text-gowind-primary">{tw('tabDefinitions')}</h2>
 			<div title={platformScope ? tw('platformScopeHint') : undefined}>
 				<Button size="sm" onclick={openCreateDefinition} disabled={platformScope}>
 					<AppIcon name="plus" size={14} />
@@ -431,12 +438,12 @@
 			/>
 		</div>
 
-		<div class="text-sm font-semibold text-gowind-primary">{tw('tabDefinitions')}</div>
-
 		<ListTable
 			columns={defColumns}
 			rows={rows}
 			{loading}
+			error={loadError}
+			onRetry={() => void loadDefinitions()}
 			{total}
 			{page}
 			{pageSize}
@@ -453,18 +460,20 @@
 		/>
 
 	{:else}
-		<div class="text-sm font-semibold text-gowind-primary">
+		<h2 class="text-base font-semibold tracking-tight text-gowind-primary">
 			{activeTab === 'PENDING'
 				? tw('listPendingHeader')
 				: activeTab === 'DONE'
 					? tw('listDoneHeader')
 					: tw('listSubmittedHeader')}
-		</div>
+		</h2>
 
 		<ListTable
 			columns={taskColumns}
 			rows={taskRows}
 			loading={taskLoading}
+			error={taskError}
+			onRetry={() => void loadTasks()}
 			total={taskTotal}
 			page={taskPage}
 			pageSize={taskPageSize}
@@ -579,7 +588,7 @@
 						{/if}
 						<h3 class="mb-1 text-xs font-medium text-gowind-secondary">{tw('detailForm')}</h3>
 						<pre
-							class="mb-4 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap break-all">{detail.formData || '—'}</pre>
+							class="mb-4 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap break-all">{detail.formData || '-'}</pre>
 						<h3 class="mb-2 text-xs font-medium text-gowind-secondary">{tw('detailLogs')}</h3>
 						<div class="flex flex-col gap-2">
 							{#each detail.logs ?? [] as log, index (`${log.id ?? ''}#${index}`)}

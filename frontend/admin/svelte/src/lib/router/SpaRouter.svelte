@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -111,7 +112,7 @@
 		const result = matchRoute(p, flats);
 		if (result) {
 			const fullPath = result.flat.params.length > 0 ? p : result.flat.fullPath;
-			ensureTab({ fullPath, meta: result.flat.meta });
+			untrack(() => ensureTab({ fullPath, meta: result.flat.meta }));
 			if (browser) {
 				const title = result.flat.meta.title ? t(result.flat.meta.title) : '';
 				document.title = title ? `${title} - ${env.appTitle}` : env.appTitle;
@@ -145,7 +146,7 @@
 		{t('crud.loading', undefined, { ns: 'common' })}
 	</div>
 {:else}
-	<MainLayout {menus}>
+	<MainLayout {menus} pageTitle={matched?.flat.meta.title} pageIcon={matched?.flat.meta.icon}>
 		{#if matched && matchedLoader}
 			<KeepAliveHost
 				path={normalizedPath}

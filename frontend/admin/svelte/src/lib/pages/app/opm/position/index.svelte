@@ -28,6 +28,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 
 	let drawerOpen = $state(false);
 	let editing = $state<identityservicev1_Position | null>(null);
@@ -91,6 +92,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues = searchValues.name ? { name: searchValues.name } : {};
 			const query = new PaginationQuery({ paging: { page, pageSize }, formValues });
@@ -99,7 +101,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[Position] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -195,7 +198,7 @@
 	</div>
 
 	<div class="flex items-center justify-between">
-		<div class="text-sm font-semibold text-gowind-primary">{tp('moduleName')}</div>
+		<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{tp('moduleName')}</h1>
 		<Button onclick={openCreate} disabled={loading}>
 			<AppIcon name="plus" size={15} />
 			{tc('actions.create')}
@@ -206,9 +209,11 @@
 		{columns}
 		rows={rows as unknown as Record<string, unknown>[]}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		onRetry={load}
 		onPageChange={changePage}
 		onPageSizeChange={changePageSize}
 		actions={rowActions}

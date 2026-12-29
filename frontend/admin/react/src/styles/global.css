@@ -272,7 +272,7 @@ input:-webkit-autofill:active {
     justify-content: center;
     min-width: 32px;
     min-height: 32px;
-    border-radius: 8px;
+    border-radius: var(--ant-border-radius, 8px);
     transition: background-color 0.2s;
 }
 

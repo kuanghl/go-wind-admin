@@ -300,7 +300,7 @@ const sessionsQuery = useListMyOnlineSessions();
 
 .welcome-card {
   margin-bottom: 16px;
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
 
   .welcome-body {
     display: flex;
@@ -402,7 +402,7 @@ const sessionsQuery = useListMyOnlineSessions();
     width: 36px;
     height: 36px;
     flex-shrink: 0;
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
     background: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
   }
 

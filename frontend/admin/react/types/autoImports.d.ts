@@ -74,6 +74,7 @@ declare global {
   const lucideIconNames: typeof import('../src/components/common/iconifyOffline').lucideIconNames
   const memo: typeof import('react').memo
   const monacoLoader: typeof import('../src/components/common/Editor/src/monaco-loader').default
+  const normalizeRadiusPx: typeof import('../src/hooks/useAppThemeConfig').normalizeRadiusPx
   const reconnectSSEServer: typeof import('../src/hooks/useTokenRefresh').reconnectSSEServer
   const resetDictCache: typeof import('../src/hooks/useDictCache').resetDictCache
   const searchOptionRender: typeof import('../src/components/common/searchSubmitter').searchOptionRender
@@ -83,6 +84,7 @@ declare global {
   const stopRefreshTimer: typeof import('../src/hooks/useTokenRefresh').stopRefreshTimer
   const use: typeof import('react').use
   const useActionState: typeof import('react').useActionState
+  const useAppThemeConfig: typeof import('../src/hooks/useAppThemeConfig').useAppThemeConfig
   const useAuth: typeof import('../src/hooks/useAuth').useAuth
   const useAuthStore: typeof import('../src/stores/auth').useAuthStore
   const useAutoTableHeight: typeof import('../src/hooks/useTableScrollHeight').useAutoTableHeight

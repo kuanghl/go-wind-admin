@@ -135,7 +135,7 @@ const statusDistQuery = useLoginStatusDistribution();
 }
 
 .overview-card {
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   border: 1px solid var(--el-border-color-lighter);
 
   // 暗黑模式图标微底（静止展示卡保持静止档，不做 hover 变框抬起，见 design-language.md §2.2）
@@ -171,7 +171,7 @@ const statusDistQuery = useLoginStatusDistribution();
       justify-content: center;
       width: 48px;
       height: 48px;
-      border-radius: 12px;
+      border-radius: var(--gowind-radius-card, 12px);
       background: var(--el-color-primary-light-9);
     }
   }

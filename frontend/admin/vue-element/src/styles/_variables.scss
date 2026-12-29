@@ -21,6 +21,10 @@ $tags-view-height: 38px;
 // ============================================
 
 :root {
+  // 设计语言圆角体系：控件 = --radius（0.5rem -> 8px），卡片 = --radius + 4px（12px）
+  --gowind-radius-control: var(--radius, 0.5rem);
+  --gowind-radius-card: calc(var(--radius, 0.5rem) + 4px);
+
   // 菜单（浅色文字对齐 design-language.md §2.2：常规 #374151 / 主 #1F2937 / 冷调微边 #E5EAF2）
   --menu-background: #fff;
   --menu-text: #374151;
@@ -44,6 +48,16 @@ $menu-active-text: var(--menu-active-text);
 $menu-hover: var(--menu-hover);
 $sidebar-logo-background: var(--sidebar-logo-background);
 $sidebar-logo-text-color: var(--sidebar-logo-text-color);
+
+// ============================================
+// 2.1 圆角辅助工具：让组件/卡片跟随偏好半径联动
+// ============================================
+.nav-style--plain {
+  .el-menu-item,
+  .el-sub-menu__title {
+    border-radius: 0 !important;
+  }
+}
 
 // ============================================
 // 3. 主题模式

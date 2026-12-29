@@ -326,7 +326,7 @@ function stagger(delay: number) {
   gap: 0 16px;
   padding: 20px;
   background: var(--el-bg-color);
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   border: 1px solid var(--gowind-card-border);
   box-shadow: var(--gowind-card-shadow);
 }
@@ -368,7 +368,7 @@ function stagger(delay: number) {
   flex-direction: column;
   padding: 20px;
   background: var(--el-bg-color);
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   border: 1px solid var(--gowind-card-border);
   overflow: hidden;
   box-shadow: var(--gowind-card-shadow);

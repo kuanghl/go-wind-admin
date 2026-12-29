@@ -23,6 +23,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 	let uploading = $state(false);
 	let downloadingId = $state<string | null>(null);
 	let fileInput = $state<HTMLInputElement | null>(null);
@@ -42,6 +43,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues = searchValues.fileName ? { fileName: searchValues.fileName } : {};
 			const query = new PaginationQuery({ paging: { page, pageSize }, formValues });
@@ -50,7 +52,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[File] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -142,7 +145,7 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<div class="text-sm font-semibold text-gowind-primary">{t('routes.system.file')}</div>
+		<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{t('routes.system.file')}</h1>
 		<div class="flex items-center gap-2">
 			<input
 				bind:this={fileInput}
@@ -161,9 +164,11 @@
 		{columns}
 		{rows}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		onRetry={load}
 		onPageChange={(next) => {
 			page = next;
 			void load();

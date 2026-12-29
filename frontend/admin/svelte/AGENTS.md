@@ -64,3 +64,9 @@ node scripts/check-update-mask-allowlists.mjs
 ```
 
 E2E：后端启动后访问 `http://localhost:15900`，`admin / Abcd@1234` 登录；`docs/design-language.md`、`docs/form_drawer_close_guard.md`、`docs/list_query_rule.md`、`docs/frontend_authority.md` 为行为依据。
+
+## UI 设计方向与 skills（仅 Svelte 端）
+
+- 改 UI、布局、动效、文案或无障碍前，先读本目录 `DESIGN.md` 确认视觉方向和设计 dials。
+- 项目根 `.qoder/skills/` 已安装 antislop 系列、`ui-ux-pro-max`（可用 `scripts/search.py` 检索设计数据）；`.agents/skills/emil-design-eng` 提供动效与组件打磨规则。这些 skills 仅用于 Svelte 前端的设计工作，不改变其他三端的代码与规范。
+- 交付前按 antislop Delivery Gate 做 PASS/FAIL 自查并记录浏览器或构建验证证据；避免新增无来源的数据、死控件、无意义装饰和 em dash 文案。

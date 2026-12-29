@@ -350,7 +350,7 @@ html.dark {
       background-color: var(--dark-bg-drawer-input) !important;
       border-color: var(--dark-drawer-input-border) !important;
       box-shadow: 0 0 0 1px var(--dark-drawer-input-border) inset !important;
-      border-radius: 8px !important;
+      border-radius: var(--gowind-radius-control, 8px) !important;
       transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease !important;
 
       // 占位符
@@ -384,7 +384,7 @@ html.dark {
         background-color: var(--dark-bg-drawer-input) !important;
         border-color: var(--dark-drawer-input-border) !important;
         box-shadow: 0 0 0 1px var(--dark-drawer-input-border) inset !important;
-        border-radius: 8px !important;
+        border-radius: var(--gowind-radius-control, 8px) !important;
         transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
       }
 

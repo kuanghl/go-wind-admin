@@ -45,14 +45,14 @@
 	];
 
 	function localized(prefix: string, value: unknown): string {
-		if (!value) return '—';
+		if (!value) return '-';
 		const key = `pages.plan.${prefix}.${String(value)}`;
 		const result = t(key);
 		return result === key ? String(value) : result;
 	}
 
 	function formatDateTime(value: unknown): string {
-		if (!value) return '—';
+		if (!value) return '-';
 		const d = new Date(String(value));
 		return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString();
 	}
@@ -64,6 +64,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 	let selectedPlanId = $state('');
 	let editingPlan = $state<identityservicev1_Plan | null>(null);
 	let editingModules = $state<identityservicev1_PlanModule[]>([]);
@@ -136,6 +137,7 @@
 	let quotaPage = $state(1);
 	let quotaPageSize = $state(10);
 	let quotaLoading = $state(false);
+	let quotaError = $state<string | null>(null);
 	let quotaDrawerOpen = $state(false);
 	let editingQuota = $state<identityservicev1_PlanQuota | null>(null);
 	let quotaSaving = $state(false);
@@ -169,6 +171,7 @@
 
 	async function loadPlans(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues = searchValues.name ? { name: searchValues.name } : {};
 			const query = new PaginationQuery({ paging: { page, pageSize }, formValues, orderBy: ['-created_at'] });
@@ -180,7 +183,8 @@
 			}
 		} catch (error) {
 			console.error('[Plan] list plans failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -270,6 +274,7 @@
 			return;
 		}
 		quotaLoading = true;
+		quotaError = null;
 		try {
 			const formValues: Record<string, string> = { plan_id: selectedPlanId };
 			if (quotaSearchValues.quotaType) formValues.quotaType = quotaSearchValues.quotaType;
@@ -283,7 +288,8 @@
 			quotaTotal = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[Plan] list quotas failed:', error);
-			toast.error(getErrorMsg(error));
+			quotaError = getErrorMsg(error);
+			toast.error(quotaError);
 		} finally {
 			quotaLoading = false;
 		}
@@ -458,7 +464,7 @@
 			/>
 		</div>
 		<div class="flex items-center justify-between">
-			<div class="text-sm font-semibold text-gowind-primary">{tp('planList')}</div>
+			<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{tp('planList')}</h1>
 			<Button size="sm" onclick={openPlanCreate} disabled={loading}>
 				<AppIcon name="plus" size={14} />
 				{tc('actions.create')}
@@ -468,6 +474,8 @@
 			columns={planColumns}
 			rows={plans}
 			loading={loading}
+			error={loadError}
+			onRetry={() => void loadPlans()}
 			total={total}
 			page={page}
 			pageSize={pageSize}
@@ -515,7 +523,7 @@
 				/>
 			</div>
 			<div class="flex items-center justify-between">
-				<div class="text-sm font-semibold text-gowind-primary">{tp('quotaName')}</div>
+				<h2 class="text-lg font-semibold tracking-tight text-gowind-primary">{tp('quotaName')}</h2>
 				<Button size="sm" onclick={openQuotaCreate} disabled={quotaLoading}>
 					<AppIcon name="plus" size={14} />
 					{tc('actions.create')}
@@ -525,6 +533,8 @@
 				columns={quotaColumns}
 				rows={quotas}
 				loading={quotaLoading}
+				error={quotaError}
+				onRetry={() => void loadQuotas()}
 				total={quotaTotal}
 				page={quotaPage}
 				pageSize={quotaPageSize}

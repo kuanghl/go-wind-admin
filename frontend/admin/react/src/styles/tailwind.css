@@ -50,13 +50,13 @@
 .login-form .ant-input-affix-wrapper,
 .login-form .ant-input-password {
   height: 2.75rem;
-  border-radius: 0.5rem;
+  border-radius: var(--ant-border-radius, 0.5rem);
 }
 
 /* 登录按钮：统一高度 h-11，圆角跟随全局 token */
 .login-form .login-submit-btn {
   height: 2.75rem !important;
-  border-radius: 0.5rem !important;
+  border-radius: var(--ant-border-radius, 0.5rem) !important;
 }
 
 /* 统一 Form.Item 间距，确保所有表单元素两端对齐 */

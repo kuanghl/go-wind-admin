@@ -33,7 +33,7 @@
   .el-menu-item,
   .el-sub-menu__title {
     color: var(--menu-text) !important;
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
   }
 
   .el-menu-item:hover,

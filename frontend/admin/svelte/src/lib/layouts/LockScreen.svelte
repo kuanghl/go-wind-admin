@@ -91,17 +91,22 @@
 				<div class="mt-2 text-sm text-gowind-secondary">{dateText}</div>
 			</div>
 		{:else}
-			<div class="flex w-[300px] flex-col items-center">
+			<div class="flex w-[min(320px,calc(100vw-32px))] flex-col items-center">
 				<span
 					class="flex size-16 items-center justify-center rounded-full bg-primary/10 text-xl font-semibold text-primary"
 				>
 					{(auth.userInfo?.nickname || auth.userInfo?.username || 'U').slice(0, 1).toUpperCase()}
 				</span>
-				<div class="mt-4 w-full">
+				<div class="mt-4 flex w-full flex-col gap-1.5">
+					<label class="text-xs font-medium text-gowind-regular" for="lock-unlock-password">
+						{tc('lockScreen.passwordLabel')}
+					</label>
 					<Input
+						id="lock-unlock-password"
+						class="h-11 rounded-lg"
 						type="password"
-						autofocus
 						placeholder={tc('lockScreen.placeholder')}
+						aria-invalid={error ? 'true' : undefined}
 						bind:value={password}
 						oninput={() => (error = '')}
 						onkeydown={(event) => {
@@ -110,7 +115,7 @@
 					/>
 				</div>
 				{#if error}
-					<div class="mt-2 w-full text-xs text-destructive">{error}</div>
+					<div class="mt-2 w-full text-xs text-[color:var(--gowind-danger-text)]" role="alert">{error}</div>
 				{/if}
 				<Button class="mt-4 w-full" onclick={submit}>{tc('lockScreen.entry')}</Button>
 				<Button variant="ghost" class="mt-2 w-full" onclick={backToLogin}>

@@ -8,7 +8,7 @@
       </div>
 
       <!-- 搜索 -->
-      <div class="navbar-actions__item navbar-actions__item--search">
+      <div v-if="preferences.widget.globalSearch" class="navbar-actions__item navbar-actions__item--search">
         <CommandPalette />
       </div>
 
@@ -28,7 +28,7 @@
       </div>
       </ElTooltip>
 
-      <ElTooltip :content="$t('common.header.fullscreen')" placement="bottom">
+      <ElTooltip v-if="preferences.widget.fullscreen" :content="$t('common.header.fullscreen')" placement="bottom">
               <!-- 全屏 -->
       <div class="navbar-actions__item">
         <LayoutFullscreen />
@@ -42,14 +42,14 @@
       </div>
       </ElTooltip>
 
-      <ElTooltip :content="$t('common.header.language')" placement="bottom">
+      <ElTooltip v-if="preferences.widget.languageToggle" :content="$t('common.header.language')" placement="bottom">
               <!-- 语言选择 -->
       <div class="navbar-actions__item">
         <LangSelect />
       </div>
       </ElTooltip>
 
-      <ElTooltip :content="$t('common.header.notification')" placement="bottom">
+      <ElTooltip v-if="preferences.widget.notification" :content="$t('common.header.notification')" placement="bottom">
               <!-- 通知 -->
       <div class="navbar-actions__item">
         <NoticeDropdown />
@@ -132,7 +132,7 @@ function handleSettingsClick() {
     padding: 0;
     text-align: center;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
     transition: all 0.2s ease;
     background: transparent;
 

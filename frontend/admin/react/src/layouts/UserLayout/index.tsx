@@ -6,13 +6,13 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '@go-wind/admin-react';
 import { usePreferencesStore } from '@go-wind/admin-react';
-import { useThemeConfig } from '@go-wind/admin-react';
 import { useLocale } from '@go-wind/admin-react';
 import { startThemeViewTransition } from '@go-wind/admin-react';
 
 import SloganIcon from './components/SloganIcon';
 
 import './UserLayout.style.less';
+import { useAppThemeConfig } from '@/hooks/useAppThemeConfig';
 
 interface UserLayoutProps {
   requireAuth?: boolean; // 是否需要登录（用于保护路由）
@@ -23,7 +23,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   const mfaOperationId = useAuthStore((s) => s.mfaOperationId);
   const location = useLocation();
   const preferences = usePreferencesStore((state) => state.preferences);
-  const baseThemeConfig = useThemeConfig();
+  const baseThemeConfig = useAppThemeConfig();
   const { locale, toggleLocale } = useLocale();
   const { t } = useTranslation('auth');
 

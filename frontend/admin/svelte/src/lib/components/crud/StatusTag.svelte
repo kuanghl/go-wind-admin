@@ -5,7 +5,7 @@
 		value: unknown;
 	} = $props();
 
-	type Tone = 'success' | 'warning' | 'danger' | 'muted' | 'Info';
+	type Tone = 'success' | 'warning' | 'danger' | 'muted';
 
 	const normalized = $derived(String(value ?? '').toUpperCase());
 	const tone = $derived.by<Tone>(() => {
@@ -25,20 +25,21 @@
 	const toneClass = $derived.by(() => {
 		switch (tone) {
 			case 'success':
-				return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+				return 'bg-[color-mix(in_oklch,hsl(var(--success))_16%,transparent)] text-[color:var(--gowind-success-text)]';
 			case 'warning':
-				return 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+				return 'bg-[color-mix(in_oklch,hsl(var(--warning))_20%,transparent)] text-[color:var(--gowind-warning-text)]';
 			case 'danger':
-				return 'bg-red-500/15 text-red-600 dark:text-red-400';
+				return 'bg-[color-mix(in_oklch,hsl(var(--destructive))_16%,transparent)] text-[color:var(--gowind-danger-text)]';
 			default:
 				return 'bg-muted text-gowind-secondary';
 		}
 	});
-	const label = $derived(value === true ? 'ON' : value === false ? 'OFF' : String(value ?? '—'));
+	const label = $derived(value === true ? 'ON' : value === false ? 'OFF' : String(value ?? '-'));
 </script>
 
 <span
-	class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] leading-tight font-medium {toneClass}"
+	class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] leading-tight font-medium {toneClass}"
 >
+	<span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
 	{label}
 </span>

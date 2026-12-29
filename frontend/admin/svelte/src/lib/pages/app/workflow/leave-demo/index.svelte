@@ -35,6 +35,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 	let drawerOpen = $state(false);
 	let saving = $state(false);
 
@@ -51,24 +52,24 @@
 	}
 
 	const leaveTypeText = (value: unknown) =>
-		value ? localized(`leaveType.${String(value)}`, String(value)) : '—';
+		value ? localized(`leaveType.${String(value)}`, String(value)) : '-';
 	const statusText = (value: unknown) =>
-		value ? localized(`status.${String(value)}`, String(value)) : '—';
+		value ? localized(`status.${String(value)}`, String(value)) : '-';
 
 	function formatDate(value: unknown): string {
-		if (!value) return '—';
+		if (!value) return '-';
 		const date = new Date(String(value));
 		return Number.isNaN(date.getTime()) ? String(value) : date.toISOString().slice(0, 10);
 	}
 
 	function formatDateTime(value: unknown): string {
-		if (!value) return '—';
+		if (!value) return '-';
 		const date = new Date(String(value));
 		return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 	}
 
 	function dateRangeText(row: Row): string {
-		if (!row.startDate || !row.endDate) return '—';
+		if (!row.startDate || !row.endDate) return '-';
 		return `${formatDate(row.startDate)} ~ ${formatDate(row.endDate)}`;
 	}
 
@@ -135,12 +136,12 @@
 	function daysPreview(values: Record<string, unknown>): string {
 		const start = normalizeDate(values.startDate);
 		const end = normalizeDate(values.endDate);
-		if (!start || !end) return '—';
+		if (!start || !end) return '-';
 		const startMs = Date.parse(start);
 		const endMs = Date.parse(end);
-		if (Number.isNaN(startMs) || Number.isNaN(endMs)) return '—';
+		if (Number.isNaN(startMs) || Number.isNaN(endMs)) return '-';
 		const days = Math.floor((endMs - startMs) / 86400000) + 1;
-		if (days <= 0) return '—';
+		if (days <= 0) return '-';
 		return tk('daysValue').replace('{days}', String(days));
 	}
 
@@ -151,6 +152,7 @@
 			return;
 		}
 		loading = true;
+		loadError = null;
 		try {
 			const formValues: Record<string, string> = {};
 			if (searchValues.applicantName) formValues.applicantName = searchValues.applicantName;
@@ -168,7 +170,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[LeaveDemo] list failed:', error);
-			toast.error(getErrorMsg(error) || tk('fetchFailed'));
+			loadError = getErrorMsg(error) || tk('fetchFailed');
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -297,7 +300,7 @@
 	{/if}
 
 	<div class="flex items-center justify-between">
-		<div class="text-sm font-semibold text-gowind-primary">{t('routes.workflow.leaveDemo')}</div>
+		<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{t('routes.workflow.leaveDemo')}</h1>
 		{#if !platformScope}
 			<Button onclick={() => (drawerOpen = true)}>
 				<AppIcon name="plus" size={15} />
@@ -310,9 +313,11 @@
 		{columns}
 		{rows}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		onRetry={load}
 		onPageChange={(next) => {
 			page = next;
 			void load();

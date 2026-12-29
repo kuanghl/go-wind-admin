@@ -12,6 +12,7 @@
 
 	let rows = $state<Record<string, unknown>[]>([]);
 	let loading = $state(true);
+	let loadError = $state<string | null>(null);
 	let target = $state<Record<string, unknown> | null>(null);
 	let confirmOpen = $state(false);
 	let revoking = $state(false);
@@ -28,12 +29,14 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const resp = await apiClient.onlineSessionService.ListMyOnlineSession({} as never);
 			rows = (resp.items ?? []) as Record<string, unknown>[];
 		} catch (error) {
 			console.error('[MySessions] load failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -77,6 +80,8 @@
 			{columns}
 			{rows}
 			{loading}
+			error={loadError}
+			onRetry={load}
 			total={rows.length}
 			page={1}
 			pageSize={Math.max(10, rows.length)}

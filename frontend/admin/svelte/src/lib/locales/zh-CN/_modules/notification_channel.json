@@ -83,5 +83,5 @@
     "optionDefault": "默认",
     "placeholder": "请输入"
   },
-  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页——请到规则页为具体事件配置"
+  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页，请到规则页为具体事件配置"
 }

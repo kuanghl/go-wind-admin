@@ -64,6 +64,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 
 	let drawerOpen = $state(false);
 	let editing = $state<Record<string, unknown> | null>(null);
@@ -81,6 +82,22 @@
 	const canEdit = $derived(allowEdit && !!data.update && fields.length > 0);
 	const canDelete = $derived(allowDelete && !!data.remove);
 	const showActions = $derived(canEdit || canDelete || !!extraActions);
+	const hasActiveFilters = $derived(
+		Object.values(searchValues).some((value) => value !== '' && value !== undefined),
+	);
+	const emptyTitle = $derived(
+		hasActiveFilters
+			? tc('crud.emptyFilteredTitle')
+			: tc('crud.emptyTitle'),
+	);
+	const emptyDescription = $derived(
+		hasActiveFilters
+			? tc('crud.emptyFilteredDesc')
+			: tc('crud.emptyDesc'),
+	);
+	const emptyActionLabel = $derived(
+		hasActiveFilters ? tc('crud.clearFilters') : canCreate ? tc('actions.create') : undefined,
+	);
 
 	const initial = $derived.by(() => {
 		if (!fields.length) return undefined;
@@ -94,6 +111,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues: Record<string, unknown> = {};
 			for (const field of searchFields) {
@@ -112,7 +130,7 @@
 			selectedRows = [];
 		} catch (error) {
 			console.error('[CrudPage] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
 		} finally {
 			loading = false;
 		}
@@ -148,6 +166,11 @@
 	function openEdit(row: Record<string, unknown>): void {
 		editing = row;
 		drawerOpen = true;
+	}
+
+	function handleEmptyAction(): void {
+		if (hasActiveFilters) handleReset();
+		else if (canCreate) openCreate();
 	}
 
 	async function handleSubmit(values: Record<string, unknown>): Promise<void> {
@@ -224,27 +247,20 @@
 </script>
 
 <div class="flex flex-col gap-4">
-	{#if searchFields.length > 0}
-		<div class="rounded-xl border bg-card p-5 shadow-card">
-			<SearchForm
-				fields={searchFields}
-				bind:values={searchValues}
-				{loading}
-				onSearch={handleSearch}
-				onReset={handleReset}
-			/>
+	<header class="flex flex-wrap items-start justify-between gap-3">
+		<div class="min-w-0">
+			{#if title}
+				<h1 class="truncate text-lg font-semibold tracking-tight text-gowind-primary">{title}</h1>
+			{/if}
 		</div>
-	{/if}
-
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<div class="text-sm font-semibold text-gowind-primary">{title ?? ''}</div>
 		<div class="flex flex-wrap items-center gap-2">
 			{#if toolbar}
 				{@render toolbar()}
 			{/if}
 			{#if selectedRows.length > 0 && canDelete}
+				<span class="text-xs text-gowind-secondary">{tc('crud.selected', { count: selectedRows.length })}</span>
 				<Button variant="destructive" size="sm" onclick={() => (batchOpen = true)}>
-					{tc('actions.batchDelete')} ({selectedRows.length})
+					{tc('actions.batchDelete')}
 				</Button>
 			{/if}
 			{#if canCreate && importEnabled && fields.length > 0}
@@ -260,15 +276,33 @@
 				</Button>
 			{/if}
 		</div>
-	</div>
+	</header>
+
+	{#if searchFields.length > 0}
+		<section class="rounded-xl border border-border bg-card p-4 shadow-card md:p-5" aria-label={tc('crud.searchRegion')}>
+			<SearchForm
+				fields={searchFields}
+				bind:values={searchValues}
+				{loading}
+				onSearch={handleSearch}
+				onReset={handleReset}
+			/>
+		</section>
+	{/if}
 
 	<ListTable
 		{columns}
 		{rows}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		{emptyTitle}
+		{emptyDescription}
+		{emptyActionLabel}
+		onEmptyAction={handleEmptyAction}
+		onRetry={load}
 		onPageChange={changePage}
 		onPageSizeChange={changePageSize}
 		actions={showActions ? rowActions : undefined}
@@ -286,6 +320,7 @@
 					variant="ghost"
 					size="icon-sm"
 					aria-label={tc('actions.edit')}
+					title={tc('actions.edit')}
 					onclick={() => openEdit(row)}
 				>
 					<AppIcon name="pencil" size={14} />
@@ -297,6 +332,7 @@
 					size="icon-sm"
 					class="text-destructive hover:text-destructive"
 					aria-label={tc('actions.delete')}
+					title={tc('actions.delete')}
 					onclick={() => openDelete(row)}
 				>
 					<AppIcon name="trash-2" size={14} />

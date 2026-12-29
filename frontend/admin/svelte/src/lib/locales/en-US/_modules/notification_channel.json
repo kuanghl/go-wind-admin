@@ -83,5 +83,5 @@
     "optionDefault": "default",
     "placeholder": "Please enter"
   },
-  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page — configure them per event there"
+  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page: configure them per event there"
 }

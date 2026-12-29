@@ -74,7 +74,7 @@
 			{#each items as item (item.label)}
 				<div class="flex flex-col gap-0.5">
 					<span class="text-xs text-gowind-secondary">{item.label}</span>
-					<span class="text-sm text-gowind-regular">{item.value || '—'}</span>
+					<span class="text-sm text-gowind-regular">{item.value || '-'}</span>
 				</div>
 			{/each}
 		</div>

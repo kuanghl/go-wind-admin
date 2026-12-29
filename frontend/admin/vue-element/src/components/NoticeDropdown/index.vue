@@ -193,7 +193,7 @@ function goInbox() {
   box-sizing: border-box;
   padding: 10px 10px 6px;
   background-color: var(--el-bg-color);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   box-shadow: var(--el-box-shadow-light);
 
   // 头部
@@ -252,7 +252,7 @@ function goInbox() {
   align-items: center;
   padding: 9px 8px;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   transition: background-color 0.2s ease;
 
   &:hover {

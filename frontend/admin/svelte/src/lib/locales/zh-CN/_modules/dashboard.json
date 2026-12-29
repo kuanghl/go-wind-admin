@@ -50,13 +50,15 @@
     "trend7d": "近 7 天登录趋势",
     "failRate": "登录失败率",
     "assessment": "AI 总体评估",
-    "bruteForceTitle": "疑似口令尝试：账号 {username} 24h 内登录失败 {count} 次",
-    "bruteForceDetail": "最近一次失败来源 IP：{ip}。建议确认是否本人操作，必要时重置口令并临时封禁来源。",
-    "nightOpsTitle": "非常规时段操作：账号 {username} 在本地 0-6 点执行了 {count} 次操作",
+    "bruteForceTitle": "疑似口令尝试：账号 {{username}} 24h 内登录失败 {{count}} 次",
+    "bruteForceDetail": "最近一次失败来源 IP：{{ip}}。建议确认是否本人操作，必要时重置口令并临时封禁来源。",
+    "nightOpsTitle": "非常规时段操作：账号 {{username}} 在本地 0-6 点执行了 {{count}} 次操作",
     "nightOpsDetail": "深夜时段的操作偏离常规作息，若非计划内变更/运维窗口，建议与该账号持有人核实。",
-    "failedOpsTitle": "操作失败集中：账号 {username} 24h 内失败操作 {count} 次（共 {total} 次）",
+    "failedOpsTitle": "操作失败集中：账号 {{username}} 24h 内失败操作 {{count}} 次（共 {{total}} 次）",
     "failedOpsDetail": "连续失败可能意味着权限不足或越权尝试，建议在操作日志中核对失败资源与原因。",
-    "sensitiveOpsTitle": "存在 {count} 条敏感操作（删除/导出/授权变更）"
+    "sensitiveOpsTitle": "存在 {{count}} 条敏感操作（删除/导出/授权变更）",
+    "subtitle": "基于近 24 小时审计明细的规则预筛与模型归纳",
+    "noAnomaly": "未发现明显异常"
   },
   "workspace": {
     "greeting": {
@@ -64,12 +66,12 @@
       "afternoon": "下午好",
       "evening": "晚上好",
       "night": "夜深了",
-      "morningWith": "早上好，{name}",
-      "afternoonWith": "下午好，{name}",
-      "eveningWith": "晚上好，{name}",
-      "nightWith": "夜深了，{name}"
+      "morningWith": "早上好，{{name}}",
+      "afternoonWith": "下午好，{{name}}",
+      "eveningWith": "晚上好，{{name}}",
+      "nightWith": "夜深了，{{name}}"
     },
-    "today": "今天是 {date}",
+    "today": "今天是 {{date}}",
     "quickAccess": {
       "title": "快捷入口",
       "subtitle": "常用管理页面一键直达"
@@ -84,5 +86,30 @@
       "manage": "管理会话",
       "empty": "暂无活跃会话"
     }
+  },
+  "analyticsSubtitle": "账户、角色与登录活动概览",
+  "loginTrendDesc": "近 7 天每日登录次数",
+  "loginTrendEmptyTitle": "近 7 天暂无登录记录",
+  "loginTrendEmptyDesc": "有新的登录活动后，趋势图会自动更新。",
+  "workspaceOverview": "平台概况",
+  "charts": {
+    "empty": "暂无数据",
+    "total": "合计"
+  },
+  "loginStatuses": {
+    "SUCCESS": "成功",
+    "FAILED": "失败",
+    "PARTIAL": "部分成功"
+  },
+  "operationActions": {
+    "CREATE": "创建",
+    "UPDATE": "更新",
+    "DELETE": "删除",
+    "READ": "读取",
+    "ASSIGN": "分配",
+    "UNASSIGN": "取消分配",
+    "EXPORT": "导出",
+    "IMPORT": "导入",
+    "OTHER": "其他"
   }
 }

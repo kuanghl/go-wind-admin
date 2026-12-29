@@ -183,7 +183,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
   height: 100%;
   padding: 0 4px;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   transition: background-color 0.2s ease;
 
   &__avatar {
@@ -209,7 +209,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
   min-width: 240px;
   padding: 4px 0 6px;
   background-color: var(--el-bg-color-overlay);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   box-shadow: var(--el-box-shadow-light);
 
   &__header {

@@ -294,6 +294,6 @@ async function openDetail(taskId: number | undefined, instanceId: number) {
   word-break: break-all;
   background: var(--el-fill-color-light);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
 }
 </style>

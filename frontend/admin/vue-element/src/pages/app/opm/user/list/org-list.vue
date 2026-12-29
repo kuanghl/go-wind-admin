@@ -344,7 +344,7 @@ onMounted(async () => {
     flex: 0 0 auto;
     margin-bottom: 12px;
     /* 圆角对齐 ProSearch/ProPage 的 12px 大容器档（§2.4） */
-    border-radius: 12px;
+    border-radius: var(--gowind-radius-card, 12px);
     background: var(--el-bg-color);
     border: 1px solid var(--el-border-color-lighter);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -413,7 +413,7 @@ onMounted(async () => {
     min-height: 0;
     background: var(--el-bg-color);
     /* 与工具卡同档 12px（§2.4） */
-    border-radius: 12px;
+    border-radius: var(--gowind-radius-card, 12px);
     padding: 8px;
     border: 1px solid var(--el-border-color-lighter);
 

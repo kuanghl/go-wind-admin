@@ -281,7 +281,7 @@
 [data-theme='dark'] .ant-picker,
 [data-theme='dark'] textarea.ant-input:not(.ant-input-affix-wrapper textarea) {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 8px !important;
+  border-radius: var(--ant-border-radius, 8px) !important;
   background-color: #111827 !important;
   color: #f8fafc !important;
   /* 几何属性（min-height 等）不设主题专属值：亮暗控件高度必须一致 */
@@ -291,11 +291,11 @@
 /* Select：v6 结构无边框载体子元素，直接打根元素 */
 [data-theme='dark'] .ant-select:not(.ant-select-disabled),
 [data-theme='dark'] .ant-select-multiple .ant-select-selection-item {
-  border-radius: 8px;
+  border-radius: var(--ant-border-radius, 8px);
 }
 [data-theme='dark'] .ant-select:not(.ant-select-disabled) {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 8px !important;
+  border-radius: var(--ant-border-radius, 8px) !important;
   background-color: #111827 !important;
   color: #f8fafc !important;
   box-shadow: none !important;
@@ -307,7 +307,7 @@
 html[data-theme='dark'] .ant-pro-table-search .ant-input:not(.ant-input-affix-wrapper .ant-input),
 html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-input) {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 8px !important;
+  border-radius: var(--ant-border-radius, 8px) !important;
   background-color: #111827 !important;
   color: #f8fafc !important;
 }
@@ -513,7 +513,7 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
    描边画在表格层 = 可见盒子比搜索卡窄 48px，正是"列表 card 比搜索栏窄一截"的来源。 */
 .ant-pro-table-search {
   border: 1px solid;
-  border-radius: 12px;
+  border-radius: var(--ant-border-radius-lg, 12px);
   padding: 20px;
 }
 /* 搜索卡的内缩只留上面那一条：pro-components 自己给查询表单写了 `padding: 24px`
@@ -530,7 +530,7 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
 }
 .ant-pro-table > .ant-pro-card:not(.ant-pro-table-search) {
   border: 1px solid;
-  border-radius: 12px;
+  border-radius: var(--ant-border-radius-lg, 12px);
   overflow: hidden;
 }
 /* 卡片体内缩：出厂 `0 24px 16px` 左右比 §2.2 的 p-5(20px) 宽 4px、下方不足。

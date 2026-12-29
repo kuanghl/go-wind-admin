@@ -62,6 +62,7 @@
 | [script_system.md](./script_system.md) | 脚本级插件系统：五类扩展点、安全模型、运维 | 写脚本/改钩子点/接任务桥前 |
 | [backend_file_upload.md](./backend_file_upload.md) | 文件上传链路：对象存储部署（SeaweedFS）、`oss.yaml`、安全校验 | 涉及上传/下载/对象存储部署时 |
 | [backend_deploy.md](./backend_deploy.md) | 部署：Docker 两模式、PM2、SSE 网关、生产密钥、hosts | 部署或改部署脚本时 |
+| [deploy/README.md](../deploy/README.md) | 部署文档中心（本地测试 / 生产部署）：默认账号与密码/账号开通管理、Mermaid 网络拓扑与容器编排图、新机器上线、备份恢复、版本更新与回滚 | 本地验证、新机器部署、首次登录与账号开通、正式环境运维或更新前 |
 | [backup-restore-drill.md](./backup-restore-drill.md) | 备份恢复演练：8 张核心身份/权限表备份/恢复的覆盖边界（空库整体恢复、保留原 ID）、不碰活库的演练流程与灾备恢复步骤 | 做备份/恢复演练、灾难恢复，或动 `BackupRepo` 导出/恢复链路前 |
 | [backend_development_environment_preparation.md](./backend_development_environment_preparation.md) | 后端开发工具安装、Go 模块代理配置 | 新机器搭后端环境时 |
 | [frontend_development_environment_preparation.md](./frontend_development_environment_preparation.md) | 前端开发工具安装、npm 镜像源 | 新机器搭前端环境时 |

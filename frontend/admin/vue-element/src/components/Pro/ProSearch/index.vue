@@ -305,7 +305,7 @@ defineExpose({
   /* 卡片圆角 12（§2.4 大容器用 LG）：原先 8 与 .el-input__wrapper 的 8 同档，
      卡片不比它装的内容更圆；react/vben 的列表卡实测都是 12/控件 8，本端对齐到同一档。
      骨架卡的 .ts-search 是这里的镜像，两处必须一起改。 */
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   box-shadow: var(--gowind-card-shadow);
 }
 
@@ -401,7 +401,7 @@ defineExpose({
 :deep(.pro-search__actions) {
   .el-button {
     height: 32px;
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
     padding: 0 16px;
     font-size: 14px;
     line-height: normal;
@@ -433,7 +433,7 @@ defineExpose({
     // 此处仅保留尺寸规范，不覆盖其颜色/背景，确保 text 语义在亮/暗模式下都正确。
     &.is-text {
       height: 32px;
-      border-radius: 8px;
+      border-radius: var(--gowind-radius-control, 8px);
       padding: 0 16px;
       font-size: 14px;
       line-height: normal;

@@ -99,15 +99,15 @@
 		<dl class="mt-4 flex flex-col gap-2 text-sm">
 			<div class="flex justify-between gap-2">
 				<dt class="text-gowind-secondary">{tu('info.roleNames')}</dt>
-				<dd class="truncate text-right text-gowind-regular">{roleNames || '—'}</dd>
+				<dd class="truncate text-right text-gowind-regular">{roleNames || '-'}</dd>
 			</div>
 			<div class="flex justify-between gap-2">
 				<dt class="text-gowind-secondary">{tu('info.tenantName')}</dt>
-				<dd class="truncate text-right text-gowind-regular">{user?.tenantName || '—'}</dd>
+				<dd class="truncate text-right text-gowind-regular">{user?.tenantName || '-'}</dd>
 			</div>
 			<div class="flex justify-between gap-2">
 				<dt class="text-gowind-secondary">{tu('info.lastLoginAt')}</dt>
-				<dd class="truncate text-right text-gowind-regular">{user?.lastLoginAt || '—'}</dd>
+				<dd class="truncate text-right text-gowind-regular">{user?.lastLoginAt || '-'}</dd>
 			</div>
 		</dl>
 	</div>

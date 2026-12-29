@@ -17,23 +17,25 @@
 		keepAlive?: boolean;
 	} = $props();
 
+	const transitionClass = $derived(
+		preferences.pageTransition ? `page-transition-${preferences.pageTransitionName}` : '',
+	);
+
 	$effect.pre(() => {
 		if (keepAlive) ensureCachedPage(path, loader);
 	});
 </script>
 
 {#each keepAliveState.entries as entry (entry.path)}
-	<div
-		class={entry.path === path
-			? `block h-full ${preferences.pageTransition ? 'page-transition-fade' : ''}`
-			: 'hidden'}
-	>
+	<div class={entry.path === path ? `block h-full ${transitionClass}` : 'hidden'}>
 		<PageHost loader={entry.loader} />
 	</div>
 {/each}
 
 {#if !keepAlive}
-	<div class={preferences.pageTransition ? 'page-transition-fade h-full' : 'h-full'}>
-		<PageHost {loader} />
-	</div>
+	{#key path}
+		<div class="h-full {transitionClass}">
+			<PageHost {loader} />
+		</div>
+	{/key}
 {/if}

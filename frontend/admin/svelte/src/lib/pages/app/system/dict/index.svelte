@@ -48,6 +48,7 @@
 	let entryPage = $state(1);
 	let entryPageSize = $state(10);
 	let entryLoading = $state(false);
+	let entryError = $state<string | null>(null);
 
 	let entryDrawerOpen = $state(false);
 	let editingEntry = $state<Row | null>(null);
@@ -96,12 +97,13 @@
 		for (const item of Object.values(map)) {
 			if (item?.entryLabel) return item.entryLabel;
 		}
-		return '—';
+		return '-';
 	}
 
 	async function loadEntries(): Promise<void> {
 		if (!currentType?.id) return;
 		entryLoading = true;
+		entryError = null;
 		try {
 			const query = new PaginationQuery({
 				paging: { page: entryPage, pageSize: entryPageSize },
@@ -113,7 +115,8 @@
 			entryTotal = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[Dict] list entries failed:', error);
-			toast.error(getErrorMsg(error));
+			entryError = getErrorMsg(error);
+			toast.error(entryError);
 		} finally {
 			entryLoading = false;
 		}
@@ -379,6 +382,8 @@
 					columns={entryColumns}
 					rows={entries}
 					loading={entryLoading}
+					error={entryError}
+					onRetry={() => void loadEntries()}
 					total={entryTotal}
 					page={entryPage}
 					pageSize={entryPageSize}

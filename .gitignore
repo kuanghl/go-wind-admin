@@ -32,6 +32,7 @@ bin/
 .vscode/
 .idea/
 *.swp
+.mcp.json
 
 # ZCode CLI - 忽略会话级临时产物（plans/state 等），保留项目级 skills
 # （**/ 前缀使规则覆盖任意层级子目录，如 frontend/admin/.zcode/）

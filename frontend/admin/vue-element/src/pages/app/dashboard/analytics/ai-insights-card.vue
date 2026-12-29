@@ -208,7 +208,7 @@ async function handleScan() {
 
 .metric-block {
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   padding: 8px 12px;
 }
 
@@ -232,7 +232,7 @@ async function handleScan() {
 
 .mid-block {
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   padding: 8px 12px;
 }
 
@@ -308,7 +308,7 @@ async function handleScan() {
   display: flex;
   gap: 10px;
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   padding: 10px 12px;
 }
 

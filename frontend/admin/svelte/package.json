@@ -6,6 +6,7 @@
   "license": "MIT",
   "repository": "github.com/tx7do/go-wind-admin.git",
   "type": "module",
+  "packageManager": "pnpm@11.25.0",
   "imports": {
     "#lib": "./src/lib/index.js",
     "#lib/*": "./src/lib/*",

@@ -396,13 +396,13 @@ function stagger(delay: number) {
     border-radius: 50%;
   }
   &--c2 {
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
   }
   &--c3 {
     border-radius: 50%;
   }
   &--c4 {
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
   }
 }
 
@@ -687,7 +687,7 @@ function stagger(delay: number) {
   padding: 16px 20px;
   margin-bottom: 14px;
   background: var(--el-bg-color);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   border: 1px solid var(--el-border-color-lighter);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
@@ -738,7 +738,7 @@ function stagger(delay: number) {
 // 表格卡片
 .sk-table-card {
   background: var(--el-bg-color);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   border: 1px solid var(--el-border-color-lighter);
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);

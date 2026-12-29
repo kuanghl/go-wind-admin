@@ -181,5 +181,30 @@
       "restoreMaximize": "Exit Maximize",
       "openInNewWindow": "Open in New Window"
     }
+  },
+  "ui": {
+    "resetDone": "Preferences restored to defaults",
+    "themeMode": "Display Mode",
+    "themeModeHint": "Choose light, dark or follow system",
+    "accentHint": "Click a swatch to switch the global primary color",
+    "customColor": "Custom Color",
+    "radiusHint": "Adjust corner radius for components and cards",
+    "otherHint": "Color accessibility display modes",
+    "layoutModeHint": "Choose the overall navigation layout",
+    "contentWidthHint": "Content area width strategy",
+    "sidebarHint": "Sidebar visibility and width",
+    "headerHint": "Top header visibility and behavior",
+    "navHint": "Menu style and expansion",
+    "breadcrumbHint": "Breadcrumb navigation items",
+    "tabbarHint": "Multi-tab behavior and style",
+    "widgetsHint": "Header widgets and settings entry",
+    "footerHint": "Footer information and copyright",
+    "shortcutKeysHint": "Enable or disable global shortcuts",
+    "languageHint": "Switch the interface language",
+    "behaviorHint": "Title, watermark and update checks",
+    "transitionHint": "Page transition progress, loading and animation",
+    "summary": "Current Preview",
+    "disabledByLayout": "Not applicable to the current layout",
+    "headerModeFixed": "Header stays fixed in this frontend"
   }
 }

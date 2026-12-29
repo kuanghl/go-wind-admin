@@ -280,7 +280,7 @@ onMounted(() => {
       line-height: normal !important;
       padding: 0 16px !important;
       margin: 4px 12px !important;
-      border-radius: 8px !important;
+      border-radius: var(--gowind-radius-control, 8px) !important;
       font-size: 14px !important; // 从 13px 增大到 14px
       font-weight: 400 !important;
       transition:

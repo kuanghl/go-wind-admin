@@ -251,14 +251,14 @@
 									{:else}
 										<span class="inline-block w-[18px]"></span>
 									{/if}
-									<span class="text-gowind-regular">{row.node.name ?? '—'}</span>
+									<span class="text-gowind-regular">{row.node.name ?? '-'}</span>
 								</div>
 							</td>
-							<td class="px-3 py-2.5">{row.node.code ?? '—'}</td>
+							<td class="px-3 py-2.5">{row.node.code ?? '-'}</td>
 							<td class="px-3 py-2.5 text-right tabular-nums">
-								{row.node.sortOrder ?? '—'}
+								{row.node.sortOrder ?? '-'}
 							</td>
-							<td class="px-3 py-2.5">{row.node.createdAt ?? '—'}</td>
+							<td class="px-3 py-2.5">{row.node.createdAt ?? '-'}</td>
 							<td class="px-3 py-2.5 text-right whitespace-nowrap">
 								<div class="flex justify-end gap-1">
 									<Button

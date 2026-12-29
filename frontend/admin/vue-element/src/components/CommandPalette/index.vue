@@ -245,7 +245,7 @@ const handleInputKeydown: (evt: KeyboardEvent | Event) => any = (evt) => {
   white-space: nowrap;
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
 }
 
 .command-palette-trigger:focus-visible {
@@ -420,7 +420,7 @@ const handleInputKeydown: (evt: KeyboardEvent | Event) => any = (evt) => {
   padding: 0 8px;
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
 }
 
 .command-palette-hint__key :deep(.svg-local-icon) {

@@ -165,6 +165,44 @@ const [Drawer] = useVbenDrawer();
 
 const activeTab = ref('appearance');
 
+const previewBackground = computed(() => (isDark.value ? '#0b0f19' : '#f4f7fb'));
+const previewPanel = computed(() => (isDark.value ? '#111827' : '#ffffff'));
+const previewBorder = computed(() => (isDark.value ? '#273244' : '#e2e8f0'));
+
+const themeModeLabel = computed(() => {
+  switch (themeMode.value) {
+    case 'dark': {
+      return $t('preferences.theme.dark');
+    }
+    case 'light': {
+      return $t('preferences.theme.light');
+    }
+    default: {
+      return $t('preferences.followSystem');
+    }
+  }
+});
+
+const layoutLabel = computed(() => {
+  switch (appLayout.value) {
+    case 'full-content': {
+      return $t('preferences.fullContent');
+    }
+    case 'header-nav': {
+      return $t('preferences.horizontal');
+    }
+    case 'mixed-nav': {
+      return $t('preferences.mixedMenu');
+    }
+    case 'sidebar-mixed-nav': {
+      return $t('preferences.twoColumn');
+    }
+    default: {
+      return $t('preferences.vertical');
+    }
+  }
+});
+
 const tabs = computed((): SegmentedItem[] => {
   return [
     {
@@ -224,7 +262,7 @@ async function handleReset() {
     <Drawer
       :description="$t('preferences.subtitle')"
       :title="$t('preferences.title')"
-      class="sm:max-w-sm"
+      class="sm:max-w-md"
     >
       <template #extra>
         <div class="flex items-center">
@@ -243,6 +281,61 @@ async function handleReset() {
       </template>
 
       <div class="p-1">
+        <div
+          class="bg-card mb-3 flex items-center gap-3 rounded-xl border border-border/80 p-3 shadow-sm"
+        >
+          <div
+            class="relative flex h-14 w-20 shrink-0 overflow-hidden rounded-lg border"
+            :style="{ backgroundColor: previewBackground, borderColor: previewBorder }"
+          >
+            <div
+              class="flex w-4 flex-col gap-1 p-1"
+              :style="{ backgroundColor: previewPanel, borderRight: `1px solid ${previewBorder}` }"
+            >
+              <span
+                class="h-1.5 w-full rounded-full"
+                :style="{ backgroundColor: themeColorPrimary }"
+              ></span>
+              <span
+                class="h-1 w-full rounded-full"
+                :style="{ backgroundColor: previewBorder }"
+              ></span>
+              <span
+                class="h-1 w-full rounded-full"
+                :style="{ backgroundColor: previewBorder }"
+              ></span>
+            </div>
+            <div class="flex flex-1 flex-col gap-1 p-1">
+              <span
+                class="h-2 w-full rounded-sm"
+                :style="{ backgroundColor: previewPanel }"
+              ></span>
+              <div class="grid flex-1 grid-cols-2 gap-1">
+                <span
+                  class="rounded-sm"
+                  :style="{ backgroundColor: previewPanel }"
+                ></span>
+                <span
+                  class="rounded-sm"
+                  :style="{ backgroundColor: previewPanel }"
+                ></span>
+              </div>
+            </div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-xs font-medium">
+              {{ themeModeLabel }} · {{ layoutLabel }}
+            </div>
+            <div class="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+              <span
+                class="inline-block size-3 shrink-0 rounded-full border border-border shadow-sm"
+                :style="{ backgroundColor: themeColorPrimary }"
+              ></span>
+              <span class="truncate">{{ $t('preferences.theme.builtin.title') }}</span>
+            </div>
+          </div>
+        </div>
+
         <VbenSegmented v-model="activeTab" :tabs="tabs">
           <template #general>
             <Block :title="$t('preferences.general')">
@@ -337,15 +430,17 @@ async function handleReset() {
               />
             </Block>
             <Block :title="$t('preferences.tabbar.title')">
-              <Tabbar
-                v-model:tabbar-draggable="tabbarDraggable"
-                v-model:tabbar-enable="tabbarEnable"
-                v-model:tabbar-persist="tabbarPersist"
-                v-model:tabbar-show-icon="tabbarShowIcon"
-                v-model:tabbar-show-maximize="tabbarShowMaximize"
-                v-model:tabbar-show-more="tabbarShowMore"
-                v-model:tabbar-style-type="tabbarStyleType"
-              />
+              <div :class="{ 'pointer-events-none opacity-50': isFullContent }">
+                <Tabbar
+                  v-model:tabbar-draggable="tabbarDraggable"
+                  v-model:tabbar-enable="tabbarEnable"
+                  v-model:tabbar-persist="tabbarPersist"
+                  v-model:tabbar-show-icon="tabbarShowIcon"
+                  v-model:tabbar-show-maximize="tabbarShowMaximize"
+                  v-model:tabbar-show-more="tabbarShowMore"
+                  v-model:tabbar-style-type="tabbarStyleType"
+                />
+              </div>
             </Block>
             <Block :title="$t('preferences.widget.title')">
               <Widget
@@ -363,24 +458,28 @@ async function handleReset() {
               />
             </Block>
             <Block :title="$t('preferences.footer.title')">
-              <Footer
-                v-model:footer-enable="footerEnable"
-                v-model:footer-fixed="footerFixed"
-              />
+              <div :class="{ 'pointer-events-none opacity-50': isFullContent }">
+                <Footer
+                  v-model:footer-enable="footerEnable"
+                  v-model:footer-fixed="footerFixed"
+                />
+              </div>
             </Block>
             <Block
               v-if="copyrightSettingShow"
               :title="$t('preferences.copyright.title')"
             >
-              <Copyright
-                v-model:copyright-company-name="copyrightCompanyName"
-                v-model:copyright-company-site-link="copyrightCompanySiteLink"
-                v-model:copyright-date="copyrightDate"
-                v-model:copyright-enable="copyrightEnable"
-                v-model:copyright-icp="copyrightIcp"
-                v-model:copyright-icp-link="copyrightIcpLink"
-                :disabled="!footerEnable"
-              />
+              <div :class="{ 'pointer-events-none opacity-50': isFullContent }">
+                <Copyright
+                  v-model:copyright-company-name="copyrightCompanyName"
+                  v-model:copyright-company-site-link="copyrightCompanySiteLink"
+                  v-model:copyright-date="copyrightDate"
+                  v-model:copyright-enable="copyrightEnable"
+                  v-model:copyright-icp="copyrightIcp"
+                  v-model:copyright-icp-link="copyrightIcpLink"
+                  :disabled="!footerEnable"
+                />
+              </div>
             </Block>
           </template>
 

@@ -91,7 +91,7 @@ $border: 1px solid var(--el-border-color-light);
 
 /* ---------- el-dialog ---------- */
 .el-dialog {
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   box-shadow: var(--el-box-shadow-dark);
   overflow: hidden;
 
@@ -289,7 +289,7 @@ body,
 
 /* ---------- 按钮精致化 ---------- */
 .el-button {
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   height: var(--el-button-height, 32px);
   transition: all 0.25s ease;
 
@@ -300,7 +300,7 @@ body,
 
 /* ---------- 卡片精致化 ---------- */
 .el-card {
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   border: 1px solid var(--el-border-color-lighter);
   transition: box-shadow 0.25s ease;
 }
@@ -319,7 +319,7 @@ html:not(.dark) .el-card {
 /* 表格边框/表头背景/边框使用 Element Plus 主题变量（含 dark/css-vars.css），
    亮/暗模式自动切换，不再硬编码浅色值。 */
 .el-table {
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   overflow: hidden;
 
   // 表头紧凑 + 视觉分隔增强
@@ -366,7 +366,7 @@ html:not(.dark) .el-card {
 /* ---------- 输入框精致化 ---------- */
 .el-input {
   .el-input__wrapper {
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
     transition: box-shadow 0.25s ease;
 
     // 聚焦态外发光
@@ -404,7 +404,7 @@ html:not(.dark) .el-card {
 /* ---------- 下拉菜单精致化 ---------- */
 .el-select-dropdown,
 .el-popper.is-light {
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   box-shadow: var(--el-box-shadow-light);
 }
 
@@ -421,12 +421,12 @@ html:not(.dark) .el-card {
 
 /* ---------- 消息提示精致化 ---------- */
 .el-message {
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
 }
 
 /* ---------- 通知精致化 ---------- */
 .el-notification {
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   box-shadow: var(--el-box-shadow-light);
 }
 
@@ -467,7 +467,7 @@ html:not(.dark) .el-card {
 
 /* ---------- 消息弹窗精致化 ---------- */
 .el-message-box {
-  border-radius: 12px;
+  border-radius: var(--gowind-radius-card, 12px);
   overflow: hidden;
 }
 

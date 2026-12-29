@@ -138,6 +138,6 @@
 	onclick={() => fileInput?.click()}
 	disabled={disabled || importing}
 >
-	<AppIcon name="download" size={14} class="rotate-180" />
+	<AppIcon name="upload" size={14} />
 	{importing ? tc('crud.loading') : tc('actions.import')}
 </Button>

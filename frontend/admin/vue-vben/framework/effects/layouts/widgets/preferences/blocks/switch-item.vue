@@ -26,11 +26,16 @@ function handleClick() {
     :class="{
       'pointer-events-none opacity-50': disabled,
     }"
-    class="hover:bg-accent my-1 flex w-full items-center justify-between rounded-md px-2 py-2.5"
+    class="border-border/60 bg-background/60 hover:bg-accent my-1.5 flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 transition-colors"
     @click="handleClick"
   >
-    <span class="flex items-center text-sm">
-      <slot></slot>
+    <span class="flex min-w-0 items-center gap-2 text-sm">
+      <span class="bg-primary/10 flex size-6 shrink-0 items-center justify-center rounded-md">
+        <span class="bg-primary size-2 rounded-full"></span>
+      </span>
+      <span class="truncate">
+        <slot></slot>
+      </span>
 
       <VbenTooltip v-if="slots.tip" side="bottom">
         <template #trigger>
@@ -39,7 +44,7 @@ function handleClick() {
         <slot name="tip"></slot>
       </VbenTooltip>
     </span>
-    <span v-if="$slots.shortcut" class="ml-auto mr-2 text-xs opacity-60">
+    <span v-if="$slots.shortcut" class="ml-auto mr-2 text-xs whitespace-nowrap opacity-60">
       <slot name="shortcut"></slot>
     </span>
     <Switch v-model:checked="checked" @click.stop />

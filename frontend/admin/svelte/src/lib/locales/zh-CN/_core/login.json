@@ -39,5 +39,15 @@
 	"resetSuccess": "密码已重置，请重新登录",
 	"backToLogin": "返回登录",
 	"ssoProcessing": "正在完成企业登录...",
-	"ssoFailed": "企业登录失败，请重试"
+	"ssoFailed": "企业登录失败，请重试",
+	"brandTagline": "开箱即用的企业级中后台管理系统",
+	"brandPointIdentity": "统一组织、用户与权限管理",
+	"brandPointTenant": "多租户、套餐与配额管控",
+	"brandPointAudit": "审计日志与持续安全洞察",
+	"errorTitle": "登录未完成",
+	"showPassword": "显示密码",
+	"hidePassword": "隐藏密码",
+	"themeToggle": "切换明暗主题",
+	"languageToggle": "切换界面语言",
+	"captchaRefreshLabel": "刷新验证码"
 }

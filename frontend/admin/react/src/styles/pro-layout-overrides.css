@@ -22,7 +22,7 @@
    （铺底违反"父级展开链路…不铺底色"，且三端只有 react 有；收平改在 token 层做：
    darkTheme.ts 的 Menu.darkSubMenuItemBg / subMenuItemBg、lightTheme.ts 的 Menu.subMenuItemBg）。 */
 [data-theme='dark'] .ant-menu-dark .ant-menu-sub .ant-menu-item {
-    border-radius: 8px;
+    border-radius: var(--ant-border-radius, 8px);
 }
 
 [data-theme='dark'] .ant-menu-dark .ant-menu-item-selected,

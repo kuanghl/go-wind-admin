@@ -37,6 +37,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 
 	let permissions = $state<RefItem[]>([]);
 	let orgUnits = $state<RefItem[]>([]);
@@ -155,6 +156,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues: Record<string, unknown> = {};
 			if (searchValues.name) formValues.name = searchValues.name;
@@ -165,7 +167,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[Role] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -299,7 +302,7 @@
 	</div>
 
 	<div class="flex items-center justify-between">
-		<div class="text-sm font-semibold text-gowind-primary">{t('routes.permission.role')}</div>
+		<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{t('routes.permission.role')}</h1>
 		<Button onclick={openCreate} disabled={loading}>
 			<AppIcon name="plus" size={15} />
 			{tc('actions.create')}
@@ -310,9 +313,11 @@
 		{columns}
 		{rows}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		onRetry={load}
 		onPageChange={(next) => {
 			page = next;
 			void load();

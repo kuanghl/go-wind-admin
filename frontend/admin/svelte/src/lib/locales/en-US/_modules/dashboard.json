@@ -50,13 +50,15 @@
     "trend7d": "7-Day Login Trend",
     "failRate": "Login Failure Rate",
     "assessment": "AI Assessment",
-    "bruteForceTitle": "Possible credential guessing: {count} failed logins for account {username} in 24h",
-    "bruteForceDetail": "Last failure from IP {ip}. Verify whether it was the account owner; reset the password and temporarily block the source if needed.",
-    "nightOpsTitle": "Off-hours activity: account {username} ran {count} operations between 00:00-06:00 local time",
+    "bruteForceTitle": "Possible credential guessing: {{count}} failed logins for account {{username}} in 24h",
+    "bruteForceDetail": "Last failure from IP {{ip}}. Verify whether it was the account owner; reset the password and temporarily block the source if needed.",
+    "nightOpsTitle": "Off-hours activity: account {{username}} ran {{count}} operations between 00:00-06:00 local time",
     "nightOpsDetail": "Late-night activity deviates from normal patterns. If this was not a planned change window, check with the account owner.",
-    "failedOpsTitle": "Clustered failures: account {username} had {count} failed operations ({total} total) in 24h",
+    "failedOpsTitle": "Clustered failures: account {{username}} had {{count}} failed operations ({{total}} total) in 24h",
     "failedOpsDetail": "Repeated failures may indicate missing permissions or probing. Review the failed resources and reasons in the operation log.",
-    "sensitiveOpsTitle": "{count} sensitive operations detected (delete/export/authorization changes)"
+    "sensitiveOpsTitle": "{{count}} sensitive operations detected (delete/export/authorization changes)",
+    "subtitle": "Rule screening and model summary over the last 24h of audit details",
+    "noAnomaly": "No significant anomalies detected"
   },
   "workspace": {
     "greeting": {
@@ -64,12 +66,12 @@
       "afternoon": "Good afternoon",
       "evening": "Good evening",
       "night": "Working late",
-      "morningWith": "Good morning, {name}",
-      "afternoonWith": "Good afternoon, {name}",
-      "eveningWith": "Good evening, {name}",
-      "nightWith": "Working late, {name}"
+      "morningWith": "Good morning, {{name}}",
+      "afternoonWith": "Good afternoon, {{name}}",
+      "eveningWith": "Good evening, {{name}}",
+      "nightWith": "Working late, {{name}}"
     },
-    "today": "Today is {date}",
+    "today": "Today is {{date}}",
     "quickAccess": {
       "title": "Quick Access",
       "subtitle": "One-click access to common pages"
@@ -84,5 +86,30 @@
       "manage": "Manage sessions",
       "empty": "No active sessions"
     }
+  },
+  "analyticsSubtitle": "Accounts, roles, and sign-in activity at a glance",
+  "loginTrendDesc": "Daily logins over the last 7 days",
+  "loginTrendEmptyTitle": "No sign-ins in the last 7 days",
+  "loginTrendEmptyDesc": "The trend chart will update when new sign-in activity is recorded.",
+  "workspaceOverview": "Workspace overview",
+  "charts": {
+    "empty": "No data",
+    "total": "Total"
+  },
+  "loginStatuses": {
+    "SUCCESS": "Success",
+    "FAILED": "Failed",
+    "PARTIAL": "Partial"
+  },
+  "operationActions": {
+    "CREATE": "Create",
+    "UPDATE": "Update",
+    "DELETE": "Delete",
+    "READ": "Read",
+    "ASSIGN": "Assign",
+    "UNASSIGN": "Unassign",
+    "EXPORT": "Export",
+    "IMPORT": "Import",
+    "OTHER": "Other"
   }
 }

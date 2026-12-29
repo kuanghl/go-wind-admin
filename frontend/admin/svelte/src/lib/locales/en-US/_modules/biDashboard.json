@@ -49,5 +49,5 @@
   "updateThumbnail": "Update thumbnail (capture current canvas)",
   "thumbnailUpdated": "Thumbnail updated",
   "thumbnailFailed": "Failed to update thumbnail",
-  "thumbnailEmpty": "Canvas is empty — nothing to capture"
+  "thumbnailEmpty": "Canvas is empty: nothing to capture"
 }

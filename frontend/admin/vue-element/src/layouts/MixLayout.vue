@@ -37,8 +37,9 @@
 
     <!-- 主内容区容器 -->
     <div class="layout__container">
-      <!-- 左侧菜单栏 -->
+      <!-- 左侧菜单栏（当前顶级菜单无二级菜单时隐藏） -->
       <div
+        v-if="showSidebar"
         class="layout__sidebar--left"
         :class="sidebarClass"
         :style="sidebarStyle"
@@ -159,15 +160,6 @@ const sidebarStyle = computed(() => ({
     : {}),
 }));
 
-// 主内容区样式
-const mainStyle = computed(() => {
-  // 自动模式：主内容区固定在折叠宽度
-  if (expandOnHover.value) {
-    return { marginLeft: `${SIDEBAR_COLLAPSED_WIDTH}px` };
-  }
-  // 固定模式：跟随侧边栏宽度
-  return { marginLeft: `${sidebarActualWidth.value}px` };
-});
 const accordion = computed(() => navigationPreferences.value.accordion);
 const isSplit = computed(() => navigationPreferences.value.split);
 
@@ -175,6 +167,26 @@ const isSplit = computed(() => navigationPreferences.value.split);
 const effectiveSideMenuRoutes = computed(() =>
   isSplit.value ? sideMenuRoutes.value : routes.value
 );
+
+// 混合导航下当前顶级菜单没有二级菜单时，不渲染空白侧栏
+const showSidebar = computed(
+  () =>
+    preferences.sidebar.enable &&
+    !preferences.sidebar.hidden &&
+    effectiveSideMenuRoutes.value.length > 0,
+);
+
+// 主内容区样式：固定模式下侧栏是 flex 兄弟元素，不能再叠加左侧 margin；
+// 仅 hover 自动展开模式侧栏绝对定位脱离文档流时，给主内容区预留折叠轨道宽度
+const mainStyle = computed(() => {
+  if (!showSidebar.value) {
+    return { marginLeft: "0px" };
+  }
+  if (expandOnHover.value) {
+    return { marginLeft: `${SIDEBAR_COLLAPSED_WIDTH}px` };
+  }
+  return { marginLeft: "0px" };
+});
 
 const isLogoCollapsed = computed(() => width.value < 768);
 
@@ -220,13 +232,12 @@ const activeSideMenuPath = computed(() => {
 // 解析左侧菜单路径
 function resolvePath(routePath: string) {
   if (isExternal(routePath)) return routePath;
+  // 子路由本身已是绝对路径（如顶级 /dashboard 下的 /analytics）时直接使用
+  if (routePath.startsWith("/")) return routePath;
   if (isSplit.value) {
-    // split 模式：基于顶部激活菜单拼接路径
-    if (routePath.startsWith("/")) return activeTopMenuPath.value + routePath;
+    // split 模式：相对子路径基于顶部激活菜单拼接
     return `${activeTopMenuPath.value}/${routePath}`;
   }
-  // 非 split 模式：直接使用路由路径
-  if (routePath.startsWith("/")) return routePath;
   return routePath;
 }
 
@@ -234,10 +245,21 @@ function resolvePath(routePath: string) {
 function handleTopMenuSelect(menuPath: string) {
   if (menuPath === activeTopMenuPath.value) return;
 
-  // 跳转到该顶级菜单下的第一个子菜单
   const topMenu = accessStore.accessRoutes.find((route) => route.path === menuPath);
-  if (topMenu?.children?.length) {
+  if (!topMenu) return;
+  // 跳转到该顶级菜单下的第一个子菜单；没有子菜单的顶级页面直接跳转自身
+  if (topMenu.children?.length) {
     navigateToFirstMenu(topMenu.children as RouteRecordRaw[]);
+  } else if (topMenu.name) {
+    router.push({
+      name: topMenu.name,
+      query:
+        typeof topMenu.meta?.params === "object"
+          ? (topMenu.meta.params as LocationQueryRaw)
+          : undefined,
+    });
+  } else {
+    router.push(menuPath);
   }
 }
 
@@ -343,11 +365,18 @@ function toggleExpandOnHover() {
 
       :deep(.el-menu--horizontal) {
         display: flex;
+        flex: 1;
         align-items: center;
-        height: 100%;
+        min-width: 0;
+        width: 100%;
+        height: $navbar-height;
+        overflow: hidden;
+        line-height: $navbar-height;
+        background-color: transparent;
+        border: none;
 
         .el-menu-item {
-          height: 100%;
+          height: $navbar-height;
           line-height: $navbar-height;
           border-bottom: none;
 
@@ -355,6 +384,11 @@ function toggleExpandOnHover() {
             background-color: rgba(255, 255, 255, 0.12);
             border-bottom: 2px solid var(--el-color-primary);
           }
+        }
+
+        .el-sub-menu__title {
+          height: $navbar-height;
+          line-height: $navbar-height;
         }
       }
     }

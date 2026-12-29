@@ -1,13 +1,16 @@
 @import 'tailwindcss';
 
 /*
- * 设计令牌——权威值见 docs/design-language.md。
+ * 设计令牌：权威值见 docs/design-language.md。
  * 约定：变量存 HSL 三元组（不带 hsl()），使用 hsl(var(--token)) / Tailwind 映射；
  * 主色、语义色、圆角、布局尺寸与现有三端保持一致。
  */
 
 :root {
 	/* 品牌色与语义色 */
+	--brand-grad-light: #70b3ff;
+	--brand-grad-mid: #0d74f2;
+	--brand-grad-deep: #005ac2;
 	--primary: 212 100% 45%;
 	--primary-foreground: 0 0% 98%;
 	--success: 144 57% 58%;
@@ -71,6 +74,11 @@
 	--gowind-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 	--gowind-card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
 	--gowind-shell-border: #e5eaf2;
+
+	/* 动效曲线（与 emil-design-eng 的 UI 曲线档一致） */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
@@ -165,13 +173,60 @@
 		padding: 0;
 	}
 
+	html {
+		background-color: hsl(var(--background));
+	}
+
+	html.dark {
+		color-scheme: dark;
+	}
+
 	body {
 		@apply bg-background text-foreground;
 		font-family:
 			-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
 			'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans', sans-serif,
 			'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+		font-size: 14px;
+		line-height: 1.55;
 		color: var(--gowind-text-primary);
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	/* 可操作元素统一手型光标；禁用态保持禁用语义 */
+	a[href],
+	button:not(:disabled),
+	[role='button']:not([aria-disabled='true']),
+	[role='tab']:not([aria-disabled='true']),
+	[role='switch']:not([aria-disabled='true']),
+	summary,
+	select:not(:disabled),
+	label[for],
+	input[type='checkbox']:not(:disabled),
+	input[type='radio']:not(:disabled) {
+		cursor: pointer;
+	}
+
+	button:disabled,
+	input:disabled,
+	select:disabled,
+	textarea:disabled,
+	[aria-disabled='true'] {
+		cursor: not-allowed;
+	}
+
+	:where(a, button, input, select, textarea, summary, [role='button'], [role='tab'], [role='switch']):focus-visible,
+	[data-slot='button']:focus-visible,
+	[data-slot='input']:focus-visible,
+	[data-slot='textarea']:focus-visible {
+		outline: 2px solid hsl(var(--ring));
+		outline-offset: 2px;
+	}
+
+	::selection {
+		color: hsl(var(--primary-foreground));
+		background: hsl(var(--primary));
 	}
 
 	::-webkit-scrollbar {
@@ -191,9 +246,42 @@
 	::-webkit-scrollbar-thumb:hover {
 		background: hsl(var(--muted-foreground) / 0.5);
 	}
+
+	/* 移动端触控目标：保证按钮与表单控件的可点区域不小于 44px */
+	@media (max-width: 767px) {
+		[data-slot='button'] {
+			min-height: 2.75rem;
+		}
+
+		[data-slot='button'].size-6,
+		[data-slot='button'].size-7,
+		[data-slot='button'].size-8,
+		[data-slot='button'].size-9 {
+			min-width: 2.75rem;
+			min-height: 2.75rem;
+		}
+
+		input[type='text'],
+		input[type='password'],
+		input[type='email'],
+		input[type='number'],
+		input[type='search'],
+		input[type='tel'],
+		input[type='url'],
+		input[type='date'],
+		select,
+		textarea {
+			min-height: 2.75rem;
+			font-size: 1rem;
+		}
+	}
 }
 
 @layer utilities {
+	.text-gowind-primary {
+		color: var(--gowind-text-primary);
+	}
+
 	.text-gowind-regular {
 		color: var(--gowind-text-regular);
 	}
@@ -215,7 +303,38 @@
 	}
 }
 
+@keyframes gowind-page-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
 @keyframes gowind-page-fade-slide {
+	from {
+		opacity: 0;
+		transform: translateX(-8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes gowind-page-fade-down {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes gowind-page-fade-up {
 	from {
 		opacity: 0;
 		transform: translateY(8px);
@@ -228,12 +347,84 @@
 
 @layer utilities {
 	.page-transition-fade {
-		animation: gowind-page-fade-slide 0.24s ease-in-out backwards;
+		animation: gowind-page-fade 240ms ease-in-out backwards;
+	}
+
+	.page-transition-fade-slide {
+		animation: gowind-page-fade-slide 240ms ease-in-out backwards;
+	}
+
+	.page-transition-fade-down {
+		animation: gowind-page-fade-down 240ms ease-in-out backwards;
+	}
+
+	.page-transition-fade-up {
+		animation: gowind-page-fade-up 240ms ease-in-out backwards;
+	}
+
+	.tabular-nums {
+		font-variant-numeric: tabular-nums;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.page-transition-fade {
+		.page-transition-fade,
+		.page-transition-fade-slide,
+		.page-transition-fade-down,
+		.page-transition-fade-up {
 			animation: none;
 		}
+
+		.motion-safe-only {
+			display: none;
+		}
 	}
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+	z-index: 1;
+}
+
+::view-transition-new(root) {
+	z-index: 2147483646;
+}
+
+@keyframes gowind-drawer-enter {
+	from {
+		opacity: 0;
+		transform: translateX(16px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+.drawer-panel-enter {
+	animation: gowind-drawer-enter 220ms var(--ease-drawer) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.drawer-panel-enter {
+		animation: none;
+	}
+}
+
+[data-slot='sheet-overlay'] {
+	background-color: rgb(0 0 0 / 0.45);
+	backdrop-filter: none;
+}
+
+[data-slot='sheet-content'] {
+	transition-duration: 240ms;
+	transition-timing-function: var(--ease-drawer);
+}
+
+.dark .text-primary {
+	color: var(--gowind-primary-text);
 }

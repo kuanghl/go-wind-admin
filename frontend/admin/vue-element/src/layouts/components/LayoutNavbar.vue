@@ -194,7 +194,7 @@ function handleSettingsClick() {
   height: 32px;
   padding: 0;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   transition: all 0.2s ease;
   background: transparent;
 

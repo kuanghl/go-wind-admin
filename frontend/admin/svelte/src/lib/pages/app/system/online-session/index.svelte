@@ -19,6 +19,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 	let target = $state<Record<string, unknown> | null>(null);
 	let confirmOpen = $state(false);
 	let kicking = $state(false);
@@ -34,6 +35,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues = searchValues.username ? { username: searchValues.username } : {};
 			const query = new PaginationQuery({ paging: { page, pageSize }, formValues });
@@ -44,7 +46,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[OnlineSession] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -103,15 +106,17 @@
 		/>
 	</div>
 
-	<div class="text-sm font-semibold text-gowind-primary">{t('routes.system.onlineSessions')}</div>
+	<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{t('routes.system.onlineSessions')}</h1>
 
 	<ListTable
 		{columns}
 		{rows}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		onRetry={load}
 		onPageChange={(next) => {
 			page = next;
 			void load();

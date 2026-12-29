@@ -70,7 +70,7 @@ function configSummary(nodeType: string, config?: Record<string, any>): string {
 .agent-flow-node {
   min-width: 150px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   border: 2px solid transparent;
   background: var(--el-bg-color);
   color: var(--el-text-color-primary);

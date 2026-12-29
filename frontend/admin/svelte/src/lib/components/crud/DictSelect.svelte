@@ -26,13 +26,13 @@
 
 <select
 	{id}
-	class="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+	class="h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground transition-colors duration-150 ease-out outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:h-9 md:text-sm"
 	{disabled}
 	bind:value
 >
 	<option value="">
 		{placeholder ??
-			(loading ? t('crud.loading', undefined, { ns: 'common' }) : '—')}
+			(loading ? t('crud.loading', undefined, { ns: 'common' }) : t('crud.selectPlaceholder', undefined, { ns: 'common' }))}
 	</option>
 	{#each options as option (option.value)}
 		<option value={option.value}>{option.label}</option>

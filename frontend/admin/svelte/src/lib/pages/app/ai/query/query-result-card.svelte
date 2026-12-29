@@ -161,7 +161,7 @@
 						<tr class="border-b last:border-0">
 							{#each columns as _col, ci (ci)}
 								<td class="max-w-[260px] truncate px-2 py-1.5" title={row.cells[ci] ?? ''}>
-									{row.cells[ci] ?? '—'}
+									{row.cells[ci] ?? '-'}
 								</td>
 							{/each}
 						</tr>

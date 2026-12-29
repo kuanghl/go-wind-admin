@@ -32,7 +32,7 @@
       }"
       :style="mainStyle"
     >
-      <LayoutNavbar />
+      <LayoutNavbar v-if="preferences.header.enable" />
       <LayoutTagsView v-if="showTagsView" />
       <LayoutMain />
     </div>

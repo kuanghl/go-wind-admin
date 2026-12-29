@@ -51,7 +51,7 @@
   "newDefinition": "New Definition",
   "remarkPlaceholder": "e.g. Leave approval (direct leader)",
   "designerTitle": "Flow Designer",
-  "draftEditableHint": "Drafts are editable; published definitions are immutable — create a new version to change",
+  "draftEditableHint": "Drafts are editable; published definitions are immutable: create a new version to change",
   "save": "Save",
   "saved": "Saved",
   "saveFailed": "Save failed",
@@ -59,7 +59,7 @@
   "publishFailed": "Publish failed",
   "published": "Published (engine validation passed)",
   "disabled": "Disabled",
-  "platformScopeHint": "The platform-wide scope belongs to no tenant — approvals and new definitions require a tenant. Switch to one in the header first",
+  "platformScopeHint": "The platform-wide scope belongs to no tenant: approvals and new definitions require a tenant. Switch to one in the header first",
   "modeCanvas": "Canvas",
   "modeTree": "Approval Tree"
 }

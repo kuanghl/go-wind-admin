@@ -47,7 +47,7 @@
 		<div class="rounded-xl border bg-card p-5 shadow-card">
 			<div class="text-xs text-gowind-secondary">DBSIZE</div>
 			<div class="mt-1 text-2xl font-semibold tabular-nums text-gowind-primary">
-				{info.dbSize ?? '—'}
+				{info.dbSize ?? '-'}
 			</div>
 		</div>
 		<div class="rounded-xl border bg-card p-5 shadow-card">

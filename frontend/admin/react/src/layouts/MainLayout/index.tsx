@@ -1,19 +1,30 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
-import { Outlet, useLocation, useMatches } from 'react-router-dom';
+import { Outlet, useLocation, useMatches, useNavigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
+import { SettingOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 
 // 内部组件
 import HeaderContent from './components/HeaderContent';
 import SiderMenu from './components/SiderMenu';
+import TopMenu from './components/TopMenu';
+import PanelMenu from './components/PanelMenu';
+import DualSidebar from './components/DualSidebar';
 import TabsBar from './components/TabsBar';
 import AppFooter from './components/Footer';
 import { LockScreen } from './components/LockScreen';
 import { CheckUpdates } from './components/CheckUpdates';
 import { PageContainer } from '@/layouts/components/PageContainer';
+import { PreferencesPanel } from '@/layouts/components/PreferencesPanel';
 
 // Hooks
 import { useMenuData } from './hooks/useMenuData';
+import {
+  findActiveTopItem,
+  findFirstLeafKey,
+  useAntdMenuItems,
+} from './hooks/useAntdMenuItems';
 import { useLayoutState } from './hooks/useLayoutState';
 
 // Stores & Preferences
@@ -21,11 +32,10 @@ import { usePageRefreshStore, useLockStore } from '@/stores';
 import { useAuthStore, useUserStore } from '@go-wind/admin-react';
 import { useAccess } from '@go-wind/admin-react';
 import { usePreferencesStore } from '@go-wind/admin-react';
-import { useThemeConfig } from '@go-wind/admin-react';
 import { startThemeViewTransition } from '@go-wind/admin-react';
-import { PreferencesPanel } from '@go-wind/admin-react';
 
 import { allRoutes } from '@/router';
+import { useAppThemeConfig } from '@/hooks/useAppThemeConfig';
 import { AccessibleRoutesContext } from '@go-wind/admin-react';
 import type { AppRouteObject } from '@go-wind/admin-react';
 
@@ -45,6 +55,8 @@ interface MainLayoutProps {
 
 export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { t: tc } = useTranslation('common');
   const rawMatches = useMatches();
   const matches = rawMatches as LayoutRouteMatch[];
 
@@ -61,7 +73,7 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
   const { getAllPermissions } = useAccess();
 
   // Theme（覆盖浅色画布与轻描边为 2026-12-08 去灰提亮规范值 #F7F9FC / #E5EAF2）
-  const baseThemeConfig = useThemeConfig();
+  const baseThemeConfig = useAppThemeConfig();
   const [isDark, setIsDark] = useState(() => {
     const { theme } = preferences;
     if (theme.mode === 'dark') return true;
@@ -224,8 +236,121 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
     setOpenKeys(openKeys);
   }, [location.pathname, menuData, setOpenKeys]);
 
-  // 顶栏右侧
-  const headerContentRender = useCallback(() => {
+  const handleOpenChange = useCallback(
+    (keys: string[]) => {
+      if (preferences.navigation?.accordion && keys.length > 1) {
+        setOpenKeys(keys.slice(-1));
+      } else {
+        setOpenKeys(keys);
+      }
+    },
+    [preferences.navigation?.accordion, setOpenKeys],
+  );
+
+  // 布局模式与联动派生（与 @go-wind/admin-react 偏好模型保持一致）
+  const layout = preferences.app.layout;
+  const isFullContent = layout === 'full-content';
+  const isHeaderNav = layout === 'header-nav';
+  const isMixedNav = layout === 'mixed-nav';
+  const isSidebarMixedNav = layout === 'sidebar-mixed-nav';
+  const isSidebarNav = !isFullContent && !isHeaderNav && !isMixedNav && !isSidebarMixedNav;
+  const sidebarEnable = preferences.sidebar?.enable ?? true;
+  const sidebarCollapsed = preferences.sidebar?.collapsed ?? false;
+  const contentCompact = preferences.app.contentCompact;
+  const menuItems = useAntdMenuItems(menuData);
+  const activeTopItem = useMemo(
+    () => findActiveTopItem(menuItems, location.pathname),
+    [menuItems, location.pathname],
+  );
+  const secondaryItems = useMemo(() => {
+    if (!activeTopItem?.children?.length) return [];
+    return activeTopItem.children;
+  }, [activeTopItem]);
+  const showHeader =
+    !isFullContent && (preferences.header.enable || isHeaderNav || isMixedNav);
+  const showTabs = !isFullContent && preferences.tabbar.enable;
+  const showFooter = !isFullContent && preferences.footer.enable;
+  const showSidebarBase = sidebarEnable && !sidebarHidden;
+  const sideTheme: 'dark' | 'light' =
+    isDark || preferences.theme.semiDarkSidebar ? 'dark' : 'light';
+
+  const renderBrand = () => (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={preferences.app.name || 'home'}
+      onClick={() => navigate('/')}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          navigate('/');
+        }
+      }}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        height: '100%',
+        flexShrink: 0,
+        paddingRight: 10,
+        cursor: 'pointer',
+      }}
+    >
+      {preferences.logo.enable && (
+        <img
+          src={preferences.logo.source}
+          alt="logo"
+          style={{ width: 28, height: 28, flexShrink: 0 }}
+        />
+      )}
+      {preferences.app.dynamicTitle && (
+        <span
+          style={{
+            fontWeight: 700,
+            fontSize: 15,
+            color: 'var(--ant-color-text)',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {preferences.app.name}
+        </span>
+      )}
+    </div>
+  );
+
+  const renderHeaderLeading = () => (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        flex: 1,
+        minWidth: 0,
+        height: '100%',
+      }}
+    >
+      {renderBrand()}
+      {(!isMixedNav || preferences.navigation.split) && (
+        <TopMenu
+          items={menuItems}
+          pathname={location.pathname}
+          topLevelOnly={isMixedNav}
+          theme={isDark ? 'dark' : 'light'}
+          onSelect={(key, item) => {
+            if (isMixedNav && item?.children?.length) {
+              const target = findFirstLeafKey(item);
+              if (target) navigate(target);
+            } else {
+              navigate(key);
+            }
+          }}
+        />
+      )}
+    </div>
+  );
+
+  // 顶栏工具区
+  const headerContentRender = (leading?: React.ReactNode) => {
     const toggleTheme = (event?: ReactMouseEvent<HTMLElement>) => {
       const nextMode = isDark ? 'light' : 'dark';
       startThemeViewTransition({
@@ -243,14 +368,19 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
     return (
       <HeaderContent
         userInfo={userInfo}
-        collapsed={sidebarHidden}
+        collapsed={isSidebarMixedNav ? sidebarCollapsed : sidebarHidden}
         isFullscreen={isFullscreen}
-        onToggleCollapse={() => setSidebarHidden(!sidebarHidden)}
+        onToggleCollapse={() => {
+          if (isSidebarMixedNav) {
+            setPreferences({ sidebar: { collapsed: !sidebarCollapsed } });
+          } else if (isMixedNav) {
+            setPreferences({ sidebar: { hidden: !sidebarHidden } });
+          } else {
+            setSidebarHidden(!sidebarHidden);
+          }
+        }}
         onRefresh={triggerPageRefresh}
         onToggleFullscreen={() => {
-          // 不在此处乐观 setIsFullscreen：全屏状态的更新统一由上面的
-          // fullscreenchange 监听器处理，确保始终与浏览器真实状态一致。
-          // （requestFullscreen/exitFullscreen 的 Promise 若 reject，监听器也不会误置）
           if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen().catch(() => {
               /* 进入全屏被拒绝（如 iframe 未授权），忽略 */
@@ -264,6 +394,7 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
         onToggleTheme={toggleTheme}
         onOpenSettings={() => setSettingsOpen(true)}
         menuData={menuData}
+        leading={leading}
         widgetConfig={{
           fullscreen: preferences.widget?.fullscreen ?? true,
           globalSearch: preferences.widget?.globalSearch ?? true,
@@ -275,7 +406,135 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
         }}
       />
     );
-  }, [userInfo, sidebarHidden, isFullscreen, logout, isDark, setPreferences, triggerPageRefresh, preferences.widget, menuData]);
+  };
+
+  const headerBar = (leading?: React.ReactNode) => (
+    <div
+      style={{
+        height: 50,
+        backgroundColor: 'var(--app-bg-nav, var(--ant-color-bg-container))',
+        borderBottom: '1px solid var(--ant-color-border-secondary)',
+        padding: '0 12px',
+        flexShrink: 0,
+        zIndex: 100,
+      }}
+    >
+      {headerContentRender(leading)}
+    </div>
+  );
+
+  const mainContent = (
+    <div
+      style={{
+        flex: 1,
+        overflow: 'hidden',
+        backgroundColor: 'var(--ant-color-bg-layout)',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          ...(contentCompact === 'compact'
+            ? { maxWidth: 1200, margin: '0 auto' }
+            : {}),
+        }}
+      >
+        <PageContainer
+          ghost={true}
+          route={{
+            meta: {
+              title: matches.at(-1)?.handle?.title || '',
+              icon: undefined,
+            },
+          }}
+          breadcrumb={false}
+          header={false}
+          contentPadding={false}
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0,
+            padding: '0',
+            background: 'transparent',
+          }}
+        >
+          <div
+            key={refreshTrigger}
+            className={[
+              'page-transition',
+              `transition-${preferences.transition.name}`,
+              preferences.transition.enable ? '' : 'transition-disabled',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            <Outlet />
+          </div>
+        </PageContainer>
+      </div>
+    </div>
+  );
+
+  const mainColumn = (
+    <div
+      style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        minWidth: 0,
+        marginLeft:
+          isSidebarNav &&
+          !isMobile &&
+          showSidebarBase &&
+          (preferences.sidebar?.expandOnHover ?? false)
+            ? 48
+            : 0,
+      }}
+    >
+      {!isMixedNav && showHeader && headerBar(isHeaderNav ? renderHeaderLeading() : undefined)}
+      {showTabs && <TabsBar />}
+      {mainContent}
+      {showFooter && <AppFooter />}
+    </div>
+  );
+
+  const mixedSideItems = preferences.navigation.split ? secondaryItems : menuItems;
+  const mixedSide =
+    isMixedNav && showSidebarBase && mixedSideItems.length > 0 ? (
+      <div
+        style={{
+          width: sidebarCollapsed ? 48 : (preferences.sidebar.width ?? 224),
+          flexShrink: 0,
+          borderRight: '1px solid var(--ant-color-border-secondary)',
+          background:
+            sideTheme === 'dark'
+              ? 'var(--app-bg-nav, #111827)'
+              : 'var(--ant-color-bg-container)',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          padding: '4px 0',
+          transition: 'width 0.2s ease',
+        }}
+      >
+        <PanelMenu
+          collapsed={sidebarCollapsed}
+          items={mixedSideItems as any}
+          selectedKeys={selectedKeys}
+          openKeys={openKeys}
+          onOpenChange={handleOpenChange}
+          onSelect={(key) => navigate(key)}
+          theme={sideTheme}
+        />
+      </div>
+    ) : null;
 
   return (
     <ConfigProvider theme={themeConfig}>
@@ -283,129 +542,105 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
         style={{
           height: '100vh',
           display: 'flex',
+          flexDirection: 'row',
           background: 'var(--ant-color-bg-layout)',
-          // 给 expandOnHover 的绝对定位侧栏提供锚点（否则退到初始包含块）
           position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        {/* ===== 左侧：侧边栏 ===== */}
-        <SiderMenu
-          menuData={menuData}
-          isMobile={isMobile}
-          isDark={isDark}
-          openKeys={openKeys}
-          selectedKeys={selectedKeys}
-          onOpenChange={setOpenKeys}
-        />
-
-        {/* ===== 右侧：主内容区 ===== */}
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            marginLeft:
-              !isMobile &&
-              (preferences.sidebar?.enable ?? true) &&
-              !sidebarHidden &&
-              (preferences.sidebar?.expandOnHover ?? false)
-                ? 48
-                : 0,
-          }}
-        >
-          {/* 顶部栏 */}
+        {isMixedNav ? (
           <div
             style={{
-              height: 50,
-              backgroundColor: 'var(--app-bg-nav, var(--ant-color-bg-container))',
-              borderBottom: '1px solid var(--ant-color-border-secondary)',
-              padding: '0 12px',
-              flexShrink: 0,
-              zIndex: 100,
-            }}
-          >
-            {headerContentRender()}
-          </div>
-
-          {/* 标签栏 */}
-          <TabsBar />
-
-          {/* 内容区 */}
-          <div
-            style={{
-              flex: 1,
-              overflow: 'hidden', // 禁止外层滚动，让内容区域自己管理滚动
-              backgroundColor: 'var(--ant-color-bg-layout)',
-              // padding: '8px', // 移除 padding，让内容占满整个区域
               display: 'flex',
               flexDirection: 'column',
+              flex: 1,
+              minWidth: 0,
+              overflow: 'hidden',
             }}
           >
-            <PageContainer
-              ghost={true}
-              route={{
-                meta: {
-                  title: matches.at(-1)?.handle?.title || '',
-                  icon: undefined, // 明确禁止显示图标
-                },
-              }}
-              breadcrumb={false} // 禁用面包屑（顶部栏已有）
-              header={false}
-              contentPadding={false}
+            {showHeader && headerBar(renderHeaderLeading())}
+            <div
               style={{
-                flex: 1, // 让 PageContainer 占满父容器
                 display: 'flex',
-                flexDirection: 'column',
-                minHeight: 0, // 防止 flex 子项溢出
-                padding: '0',
-                background: 'transparent',
+                flex: 1,
+                minHeight: 0,
+                overflow: 'hidden',
               }}
             >
-              {/* key 沿用 refreshTrigger：点刷新时整棵子树重建。外层 div 承担两件事——
-                  ① 保住原来的 flex 高度链（列表页表格靠 flex:1 + min-height:0 撑满，
-                     直接给 Outlet 套动画会把这条链压断）；
-                  ② 承载路由入场动效。此前这里是裸 <Outlet/>，两态实测内容区
-                     transition 为 all/0s、切页 opacity 恒 1 ⇒ 页面硬切，
-                     而 preferences.transition.{enable,name} 这个开关在路由层从未被消费
-                     （只有错误页 Fallback 读它），选动画方案时 UI 上会显示"已生效"的假象。
-                  时长与位移在 global.css 的 .page-transition。 */}
-              <div
-                key={refreshTrigger}
-                className={[
-                  'page-transition',
-                  `transition-${preferences.transition.name}`,
-                  preferences.transition.enable ? '' : 'transition-disabled',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                <Outlet />
-              </div>
-            </PageContainer>
+              {mixedSide}
+              {mainColumn}
+            </div>
           </div>
+        ) : (
+          <>
+            {isSidebarNav && (
+              <SiderMenu
+                menuData={menuData}
+                isMobile={isMobile}
+                isDark={isDark}
+                openKeys={openKeys}
+                selectedKeys={selectedKeys}
+                onOpenChange={handleOpenChange}
+              />
+            )}
+            {isSidebarMixedNav && showSidebarBase && (
+              <DualSidebar
+                items={menuItems}
+                activeTopItem={activeTopItem}
+                secondaryItems={secondaryItems}
+                selectedKeys={selectedKeys}
+                openKeys={openKeys}
+                onOpenChange={handleOpenChange}
+                isDark={sideTheme === 'dark'}
+              />
+            )}
+            {mainColumn}
+          </>
+        )}
 
-          {/* 页脚 */}
-          {preferences.footer.enable && <AppFooter />}
-        </div>
+        {/* 顶栏隐藏或全屏内容布局下保留浮动偏好入口，避免无处打开偏好面板 */}
+        {(!showHeader || isFullContent) && (
+          <button
+            type="button"
+            aria-label={tc('header.settings')}
+            title={tc('header.settings')}
+            onClick={() => setSettingsOpen(true)}
+            style={{
+              position: 'fixed',
+              right: 20,
+              bottom: 20,
+              zIndex: 1100,
+              width: 40,
+              height: 40,
+              borderRadius: '50%',
+              border: '1px solid var(--ant-color-border-secondary)',
+              background: 'var(--ant-color-bg-container)',
+              color: 'var(--ant-color-text)',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.18)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <SettingOutlined />
+          </button>
+        )}
+
+        {/* 设置面板 */}
+        <PreferencesPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+
+        {/* 锁屏遮罩 */}
+        <LockScreen
+          avatar={userInfo?.avatar || preferences.app.defaultAvatar}
+          onToLogin={() => {
+            unlockScreen();
+            void logout();
+          }}
+        />
+
+        <CheckUpdates />
       </div>
-
-      {/* 设置面板 */}
-      <PreferencesPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-
-      {/* 锁屏遮罩：组件内按 preferences.widget.lockScreen 与锁屏状态自行门控 */}
-      <LockScreen
-        avatar={userInfo?.avatar || preferences.app.defaultAvatar}
-        onToLogin={() => {
-          // 必须先撤遮罩：logout 只清 auth-storage / user-storage，不碰 lock-storage，
-          // 否则重新登录后遮罩仍在。
-          unlockScreen();
-          void logout();
-        }}
-      />
-
-      {/* 热更新检测：组件内按 preferences.app.enableCheckUpdates 自行门控 */}
-      <CheckUpdates />
     </ConfigProvider>
   );
 };

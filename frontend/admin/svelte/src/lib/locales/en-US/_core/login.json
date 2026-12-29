@@ -39,5 +39,15 @@
 	"resetSuccess": "Password reset. Please sign in again",
 	"backToLogin": "Back to login",
 	"ssoProcessing": "Completing enterprise sign-in...",
-	"ssoFailed": "Enterprise sign-in failed, please try again"
+	"ssoFailed": "Enterprise sign-in failed, please try again",
+	"brandTagline": "An out-of-the-box enterprise admin console",
+	"brandPointIdentity": "Unified organization, user, and permission management",
+	"brandPointTenant": "Multi-tenant, plan, and quota control",
+	"brandPointAudit": "Audit logs and continuous security insight",
+	"errorTitle": "Sign-in could not be completed",
+	"showPassword": "Show password",
+	"hidePassword": "Hide password",
+	"themeToggle": "Toggle light and dark theme",
+	"languageToggle": "Switch interface language",
+	"captchaRefreshLabel": "Refresh captcha"
 }

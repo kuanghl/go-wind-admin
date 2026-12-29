@@ -283,7 +283,7 @@ defineExpose({
 
     // ======== 统一基础规范 ========
     height: 32px;
-    border-radius: 8px;
+    border-radius: var(--gowind-radius-control, 8px);
     padding: 0 16px;
     font-size: 14px;
     line-height: normal;

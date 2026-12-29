@@ -103,7 +103,7 @@ defineExpose({ open });
 .run-card {
   margin-bottom: 12px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   border: 1px solid var(--el-border-color-lighter);
 }
 

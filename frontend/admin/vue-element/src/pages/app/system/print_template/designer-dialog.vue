@@ -447,7 +447,7 @@ defineExpose({ open });
   height: calc(100vh - 320px);
   min-height: 420px;
   border: 1px solid var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--gowind-radius-control, 8px);
   overflow: hidden;
 }
 

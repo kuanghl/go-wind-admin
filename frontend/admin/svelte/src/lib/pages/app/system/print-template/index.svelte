@@ -25,6 +25,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 
 	let designerOpen = $state(false);
 	let designerMode = $state<PrintTemplateMode>('create');
@@ -44,7 +45,7 @@
 	const columns = $derived<TableColumn[]>([
 		{ key: 'name', label: tk('name') },
 		{ key: 'code', label: tk('code') },
-		{ key: 'resourceKey', label: tk('resourceKey'), formatter: (row) => String(row.resourceKey || '—') },
+		{ key: 'resourceKey', label: tk('resourceKey'), formatter: (row) => String(row.resourceKey || '-') },
 		{ key: 'paperSize', label: tk('paperSize') },
 		{
 			key: 'orientation',
@@ -65,7 +66,7 @@
 			key: 'createdAt',
 			label: tf('createdAt'),
 			formatter: (row) => {
-				if (!row.createdAt) return '—';
+				if (!row.createdAt) return '-';
 				const d = new Date(String(row.createdAt));
 				return Number.isNaN(d.getTime()) ? String(row.createdAt) : d.toLocaleString();
 			},
@@ -78,6 +79,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues: Record<string, string> = {};
 			if (searchValues.name) formValues.name = searchValues.name;
@@ -88,7 +90,8 @@
 			total = Number(resp.total ?? 0);
 		} catch (error) {
 			console.error('[PrintTemplate] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -214,7 +217,7 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<div class="text-sm font-semibold text-gowind-primary">{t('routes.system.printTemplates')}</div>
+		<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">{t('routes.system.printTemplates')}</h1>
 		<div class="flex items-center gap-2">
 			<Button variant="outline" onclick={openAiModal} disabled={loading}>
 				<AppIcon name="sparkles" size={15} />
@@ -231,9 +234,11 @@
 		{columns}
 		{rows}
 		{loading}
+		error={loadError}
 		{total}
 		{page}
 		{pageSize}
+		onRetry={load}
 		onPageChange={(next) => {
 			page = next;
 			void load();

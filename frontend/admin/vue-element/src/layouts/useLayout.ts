@@ -4,7 +4,7 @@
  * 整合布局状态、设备检测、菜单数据
  */
 import { computed, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, type RouteRecordRaw } from "vue-router";
 
 import { useAccessStore } from '@go-wind/admin-element';
 import { preferences, preferencesManager, usePreferences } from "@go-wind/admin-element";
@@ -78,11 +78,31 @@ export function useLayout() {
 
   /** 顶部菜单激活路径（仅混合布局使用） */
   const activeTopMenuPath = computed(() => {
-    const path = route.path;
-    // 提取第一段路径作为顶级菜单
-    // /system/user → /system
-    // /dashboard → /dashboard
-    const segments = path.split("/").filter(Boolean);
+    const currentPath =
+      typeof route.meta?.activePath === "string" ? route.meta.activePath : route.path;
+    const topRoutes = permissionStore.accessRoutes;
+
+    // 1) 顶级路由路径本身就是当前路径或其前缀
+    const direct = topRoutes
+      .filter((item) => currentPath === item.path || currentPath.startsWith(`${item.path}/`))
+      .sort((a, b) => b.path.length - a.path.length)[0];
+    if (direct) return direct.path;
+
+    // 2) 子路由使用绝对路径（如顶级 /dashboard 下的 /analytics）时，
+    //    URL 第一段无法命中顶级菜单；改为从匹配链/路由树中回溯所属顶级菜单
+    const matchedPath = route.matched?.[0]?.path;
+    const byMatched = topRoutes.find((item) => item.path === matchedPath);
+    if (byMatched) return byMatched.path;
+
+    const containsPath = (item: RouteRecordRaw, target: string): boolean => {
+      if (item.path === target) return true;
+      return (item.children ?? []).some((child) => containsPath(child, target));
+    };
+    const byTree = topRoutes.find((item) => containsPath(item, currentPath));
+    if (byTree) return byTree.path;
+
+    // 3) 兜底：URL 第一段
+    const segments = currentPath.split("/").filter(Boolean);
     return segments.length > 0 ? `/${segments[0]}` : "/";
   });
 

@@ -41,6 +41,7 @@
 	let page = $state(1);
 	let pageSize = $state(10);
 	let loading = $state(false);
+	let loadError = $state<string | null>(null);
 	let selectedRows = $state<Record<string, unknown>[]>([]);
 
 	let drawerOpen = $state(false);
@@ -170,6 +171,7 @@
 
 	async function load(): Promise<void> {
 		loading = true;
+		loadError = null;
 		try {
 			const formValues: Record<string, unknown> = {};
 			if (searchValues.username) formValues.username = searchValues.username;
@@ -181,7 +183,8 @@
 			selectedRows = [];
 		} catch (error) {
 			console.error('[UserList] list failed:', error);
-			toast.error(getErrorMsg(error));
+			loadError = getErrorMsg(error);
+			toast.error(loadError);
 		} finally {
 			loading = false;
 		}
@@ -313,7 +316,7 @@
 							: 'text-gowind-regular hover:bg-muted'}"
 						onclick={() => selectOrg(String(row.node.id ?? ''))}
 					>
-						{row.node.name ?? '—'}
+						{row.node.name ?? '-'}
 					</button>
 				</div>
 			{/each}
@@ -335,9 +338,9 @@
 		</div>
 
 		<div class="flex items-center justify-between">
-			<div class="text-sm font-semibold text-gowind-primary">
+			<h1 class="text-lg font-semibold tracking-tight text-gowind-primary">
 				{t('routes.opm.user')}{selectedOrgId ? ` · ${tf('selectedOrg')}` : ''}
-			</div>
+			</h1>
 			<div class="flex items-center gap-2">
 				<Button
 					variant="outline"
@@ -363,9 +366,11 @@
 			{columns}
 			{rows}
 			{loading}
+			error={loadError}
 			{total}
 			{page}
 			{pageSize}
+			onRetry={load}
 			onPageChange={(next) => {
 				page = next;
 				void load();

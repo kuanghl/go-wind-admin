@@ -1,0 +1,161 @@
+name: gowind-local-test
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "*Abcd123456"
+      POSTGRES_DB: gwa
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gwa"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - app-tier
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "*Abcd123456", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-16379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "*Abcd123456", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - app-tier
+
+  minio:
+    image: chrislusf/seaweedfs:4.51
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-19000}:9000"
+      - "127.0.0.1:${MINIO_WEB_PORT:-19333}:9333"
+    volumes:
+      - ../../backend/scripts/docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+      - seaweedfs-data:/data
+    command: server -dir=/data -filer -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json
+    networks:
+      - app-tier
+
+  admin-service:
+    image: gowind-local-admin:latest
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: admin
+        APP_VERSION: 1.0.0
+        WITH_PRINT_BROWSER: ${WITH_PRINT_BROWSER:-0}
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${BACKEND_HTTP_PORT:-7788}:7788"
+      - "${BACKEND_SSE_PORT:-7789}:7789"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7788/admin/v1/captcha || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - app-tier
+
+  react:
+    profiles: ["react"]
+    image: gowind-local-react:latest
+    build:
+      context: ../../frontend/admin/react
+      dockerfile: scripts/deploy/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${REACT_PORT:-8011}:8080"
+    volumes:
+      - ./nginx/frontend.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+  vue-element:
+    profiles: ["vue-element"]
+    image: gowind-local-vue-element:latest
+    build:
+      context: ../../frontend/admin/vue-element
+      dockerfile: scripts/deploy/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${VUE_ELEMENT_PORT:-8012}:8080"
+    volumes:
+      - ./nginx/frontend.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+  vue-vben:
+    profiles: ["vue-vben"]
+    image: gowind-local-vue-vben:latest
+    build:
+      context: ../../frontend/admin/vue-vben
+      dockerfile: scripts/deploy/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${VUE_VBEN_PORT:-8010}:8080"
+    volumes:
+      - ./nginx/frontend.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+  svelte:
+    profiles: ["svelte"]
+    image: gowind-local-svelte:latest
+    build:
+      context: ../../frontend/admin/svelte
+      dockerfile: scripts/deploy/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${SVELTE_PORT:-8013}:8080"
+    volumes:
+      - ./nginx/frontend.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - app-tier
+
+volumes:
+  pg-data:
+  redis-data:
+  seaweedfs-data:
+
+networks:
+  app-tier:
+    driver: bridge
