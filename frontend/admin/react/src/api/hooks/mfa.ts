@@ -1,7 +1,10 @@
 import { useMutation, useQuery, type UseMutationOptions } from '@tanstack/react-query';
 import {
   type authenticationservicev1_DisableMFARequest,
+  type authenticationservicev1_GenerateBackupCodesRequest,
+  type authenticationservicev1_GenerateBackupCodesResponse,
   type authenticationservicev1_GetMFAStatusResponse,
+  type authenticationservicev1_ListBackupCodesResponse,
   type authenticationservicev1_StartEnrollMethodRequest,
   type authenticationservicev1_StartEnrollMethodResponse,
   type authenticationservicev1_ConfirmEnrollMethodRequest,
@@ -21,6 +24,28 @@ export function useGetMfaStatus(enabled = true) {
     queryKey: ['mfa-status'],
     queryFn: () => getMfaStatus(),
     enabled,
+  });
+}
+
+export function useListBackupCodes(enabled = true) {
+  return useQuery({
+    queryKey: ['mfa-backup-codes'],
+    queryFn: () =>
+      apiClient.mfaService.ListBackupCodes({}) as Promise<authenticationservicev1_ListBackupCodesResponse>,
+    enabled,
+  });
+}
+
+export function useGenerateBackupCodes(
+  options?: UseMutationOptions<
+    authenticationservicev1_GenerateBackupCodesResponse,
+    Error,
+    authenticationservicev1_GenerateBackupCodesRequest
+  >,
+) {
+  return useMutation({
+    mutationFn: (req) => apiClient.mfaService.GenerateBackupCodes(req),
+    ...options,
   });
 }
 

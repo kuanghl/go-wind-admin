@@ -1647,6 +1647,30 @@ func (f UserCredentialMutationRuleFunc) EvalMutation(ctx context.Context, m ent.
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserCredentialMutation", m)
 }
 
+// The UserMfaBackupCodeQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UserMfaBackupCodeQueryRuleFunc func(context.Context, *ent.UserMfaBackupCodeQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UserMfaBackupCodeQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UserMfaBackupCodeQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UserMfaBackupCodeQuery", q)
+}
+
+// The UserMfaBackupCodeMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UserMfaBackupCodeMutationRuleFunc func(context.Context, *ent.UserMfaBackupCodeMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UserMfaBackupCodeMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UserMfaBackupCodeMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserMfaBackupCodeMutation", m)
+}
+
 // The UserMfaFactorQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UserMfaFactorQueryRuleFunc func(context.Context, *ent.UserMfaFactorQuery) error
@@ -2050,6 +2074,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.UserCredentialQuery:
 		return q.Filter(), nil
+	case *ent.UserMfaBackupCodeQuery:
+		return q.Filter(), nil
 	case *ent.UserMfaFactorQuery:
 		return q.Filter(), nil
 	case *ent.UserOrgUnitQuery:
@@ -2204,6 +2230,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.UserMutation:
 		return m.Filter(), nil
 	case *ent.UserCredentialMutation:
+		return m.Filter(), nil
+	case *ent.UserMfaBackupCodeMutation:
 		return m.Filter(), nil
 	case *ent.UserMfaFactorMutation:
 		return m.Filter(), nil

@@ -3651,6 +3651,37 @@ var (
 			},
 		},
 	}
+	// SysUserMfaBackupCodesColumns holds the columns for the "sys_user_mfa_backup_codes" table.
+	SysUserMfaBackupCodesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true, Comment: "关联主表的用户ID"},
+		{Name: "factor_id", Type: field.TypeInt64, Nullable: true, Comment: "关联 MFA 因子ID"},
+		{Name: "code_hash", Type: field.TypeString, Nullable: true, Size: 255, Comment: "备用码 bcrypt 哈希"},
+		{Name: "used_at", Type: field.TypeTime, Nullable: true, Comment: "使用时间（为空表示未使用）"},
+	}
+	// SysUserMfaBackupCodesTable holds the schema information for the "sys_user_mfa_backup_codes" table.
+	SysUserMfaBackupCodesTable = &schema.Table{
+		Name:       "sys_user_mfa_backup_codes",
+		Comment:    "用户 MFA 备用恢复码表",
+		Columns:    SysUserMfaBackupCodesColumns,
+		PrimaryKey: []*schema.Column{SysUserMfaBackupCodesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_sys_user_mfa_backup_tenant_user_used",
+				Unique:  false,
+				Columns: []*schema.Column{SysUserMfaBackupCodesColumns[4], SysUserMfaBackupCodesColumns[5], SysUserMfaBackupCodesColumns[8]},
+			},
+			{
+				Name:    "idx_sys_user_mfa_backup_tenant_user_factor",
+				Unique:  false,
+				Columns: []*schema.Column{SysUserMfaBackupCodesColumns[4], SysUserMfaBackupCodesColumns[5], SysUserMfaBackupCodesColumns[6]},
+			},
+		},
+	}
 	// SysUserMfaFactorsColumns holds the columns for the "sys_user_mfa_factors" table.
 	SysUserMfaFactorsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
@@ -4282,6 +4313,7 @@ var (
 		SysTenantsTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
+		SysUserMfaBackupCodesTable,
 		SysUserMfaFactorsTable,
 		SysUserOrgUnitsTable,
 		SysUserPositionsTable,
@@ -4626,6 +4658,11 @@ func init() {
 	}
 	SysUserCredentialsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_user_credentials",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	SysUserMfaBackupCodesTable.Annotation = &entsql.Annotation{
+		Table:     "sys_user_mfa_backup_codes",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}

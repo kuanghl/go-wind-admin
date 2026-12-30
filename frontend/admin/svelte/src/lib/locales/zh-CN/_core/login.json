@@ -49,5 +49,13 @@
 	"hidePassword": "隐藏密码",
 	"themeToggle": "切换明暗主题",
 	"languageToggle": "切换界面语言",
-	"captchaRefreshLabel": "刷新验证码"
+	"captchaRefreshLabel": "刷新验证码",
+	"mfaModeLabel": "验证方式",
+	"mfaTotpMode": "验证器动态码",
+	"mfaBackupMode": "备用恢复码",
+	"mfaBackupSubtitle": "请输入绑定 MFA 时保存的一次性备用恢复码，输入后将立即失效。",
+	"mfaBackupCodeLabel": "备用恢复码",
+	"mfaBackupCodePlaceholder": "例如 ABCD-EFGH",
+	"mfaCodeFormatError": "请输入 6 位数字动态验证码",
+	"mfaBackupCodeFormatError": "备用恢复码应为 8 位字符，可包含连字符"
 }

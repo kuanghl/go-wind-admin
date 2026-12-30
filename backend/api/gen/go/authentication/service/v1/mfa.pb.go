@@ -491,7 +491,9 @@ type StartEnrollMethodResponse struct {
 	Result    isStartEnrollMethodResponse_Result `protobuf_oneof:"result"`
 	ExpiresAt *timestamppb.Timestamp             `protobuf:"bytes,10,opt,name=expires_at,json=expiresAt,proto3,oneof" json:"expires_at,omitempty"`
 	// 临时操作 id，用于 ConfirmEnrollMethod / 后续验证
-	OperationId   string `protobuf:"bytes,11,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
+	OperationId string `protobuf:"bytes,11,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
+	// 一次性备用恢复码明文（仅本次响应返回；服务端仅保存哈希，确认绑定后生效）
+	BackupCodes   []string `protobuf:"bytes,12,rep,name=backup_codes,json=backupCodes,proto3" json:"backup_codes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -572,6 +574,13 @@ func (x *StartEnrollMethodResponse) GetOperationId() string {
 		return x.OperationId
 	}
 	return ""
+}
+
+func (x *StartEnrollMethodResponse) GetBackupCodes() []string {
+	if x != nil {
+		return x.BackupCodes
+	}
+	return nil
 }
 
 type isStartEnrollMethodResponse_Result interface {
@@ -1459,7 +1468,9 @@ func (x *VerifyMFAChallengeResponse) GetSessionToken() string {
 type GenerateBackupCodesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 要生成的数量
-	Count         *int32 `protobuf:"varint,1,opt,name=count,proto3,oneof" json:"count,omitempty"`
+	Count *int32 `protobuf:"varint,1,opt,name=count,proto3,oneof" json:"count,omitempty"`
+	// step-up：当前有效 TOTP 验证码（重新生成备用码时必填）
+	TotpCode      string `protobuf:"bytes,2,opt,name=totp_code,json=totpCode,proto3" json:"totp_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1499,6 +1510,13 @@ func (x *GenerateBackupCodesRequest) GetCount() int32 {
 		return *x.Count
 	}
 	return 0
+}
+
+func (x *GenerateBackupCodesRequest) GetTotpCode() string {
+	if x != nil {
+		return x.TotpCode
+	}
+	return ""
 }
 
 type GenerateBackupCodesResponse struct {
@@ -1851,7 +1869,7 @@ const file_authentication_service_v1_mfa_proto_rawDesc = "" +
 	"\x05phone\x18\x02 \x01(\tH\x00R\x05phone\x88\x01\x01\x12\x19\n" +
 	"\x05email\x18\x03 \x01(\tH\x01R\x05email\x88\x01\x01B\b\n" +
 	"\x06_phoneB\b\n" +
-	"\x06_email\"\xd7\x02\n" +
+	"\x06_email\"\xfa\x02\n" +
 	"\x19StartEnrollMethodResponse\x12;\n" +
 	"\x04totp\x18\x01 \x01(\v2%.authentication.service.v1.TOTPResultH\x00R\x04totp\x128\n" +
 	"\x03sms\x18\x02 \x01(\v2$.authentication.service.v1.SMSResultH\x00R\x03sms\x12G\n" +
@@ -1859,7 +1877,8 @@ const file_authentication_service_v1_mfa_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampH\x01R\texpiresAt\x88\x01\x01\x12!\n" +
-	"\foperation_id\x18\v \x01(\tR\voperationIdB\b\n" +
+	"\foperation_id\x18\v \x01(\tR\voperationId\x12!\n" +
+	"\fbackup_codes\x18\f \x03(\tR\vbackupCodesB\b\n" +
 	"\x06resultB\r\n" +
 	"\v_expires_at\"o\n" +
 	"\n" +
@@ -1939,9 +1958,10 @@ const file_authentication_service_v1_mfa_proto_rawDesc = "" +
 	"\x1aVerifyMFAChallengeResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12(\n" +
 	"\rsession_token\x18\x02 \x01(\tH\x00R\fsessionToken\x88\x01\x01B\x10\n" +
-	"\x0e_session_token\"^\n" +
+	"\x0e_session_token\"\x98\x01\n" +
 	"\x1aGenerateBackupCodesRequest\x126\n" +
-	"\x05count\x18\x01 \x01(\x05B\x1b\xbaG\x18\x92\x02\x15生成备份码数量H\x00R\x05count\x88\x01\x01B\b\n" +
+	"\x05count\x18\x01 \x01(\x05B\x1b\xbaG\x18\x92\x02\x15生成备份码数量H\x00R\x05count\x88\x01\x01\x128\n" +
+	"\ttotp_code\x18\x02 \x01(\tB\x1b\xbaG\x18\x92\x02\x15当前 TOTP 验证码R\btotpCodeB\b\n" +
 	"\x06_count\"\x88\x01\n" +
 	"\x1bGenerateBackupCodesResponse\x12\x14\n" +
 	"\x05codes\x18\x01 \x03(\tR\x05codes\x12B\n" +

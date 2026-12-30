@@ -1,15 +1,42 @@
 <template>
   <div class="mfa-panel-form">
     <h3 class="mfa-panel-form__title">{{ t("core.login.mfaTitle") }}</h3>
-    <p class="mfa-panel-form__desc">{{ t("core.login.mfaDesc") }}</p>
+    <p class="mfa-panel-form__desc">
+      {{ mode === "totp" ? t("core.login.mfaDesc") : t("core.login.mfaBackupDesc") }}
+    </p>
+    <div class="mfa-mode-switch">
+      <el-button
+        :type="mode === 'totp' ? 'primary' : 'default'"
+        :aria-pressed="mode === 'totp'"
+        @click="switchMode('totp')"
+      >
+        {{ t("core.login.mfaTotpMode") }}
+      </el-button>
+      <el-button
+        :type="mode === 'backup' ? 'primary' : 'default'"
+        :aria-pressed="mode === 'backup'"
+        @click="switchMode('backup')"
+      >
+        {{ t("core.login.mfaBackupMode") }}
+      </el-button>
+    </div>
     <el-form ref="mfaFormRef" :model="mfaForm" :rules="mfaRules" size="large" @submit.prevent>
       <el-form-item prop="code">
         <el-input
           v-model.trim="mfaForm.code"
-          :placeholder="t('core.login.mfaCodePlaceholder')"
-          :aria-label="t('core.login.mfaCodePlaceholder')"
-          inputmode="numeric"
-          maxlength="6"
+          :placeholder="
+            mode === 'totp'
+              ? t('core.login.mfaCodePlaceholder')
+              : t('core.login.mfaBackupCodePlaceholder')
+          "
+          :aria-label="
+            mode === 'totp'
+              ? t('core.login.mfaCodePlaceholder')
+              : t('core.login.mfaBackupCodePlaceholder')
+          "
+          :inputmode="mode === 'totp' ? 'numeric' : 'text'"
+          :maxlength="mode === 'totp' ? 6 : 16"
+          :autocomplete="mode === 'totp' ? 'one-time-code' : 'off'"
           @keyup.enter="handleSubmit"
         >
           <template #prefix>
@@ -32,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { ElNotification } from "element-plus";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "@go-wind/admin-element";
@@ -47,15 +74,29 @@ const accessStore = useAccessStore();
 
 const mfaFormRef = ref();
 const mfaForm = ref({ code: "" });
-const mfaRules = {
-  code: [
-    { required: true, message: t("core.login.mfaCodeRequired"), trigger: "blur" },
-    {
-      pattern: /^\d{6}$/,
-      message: t("core.login.mfaCodeFormatError"),
-      trigger: "blur",
-    },
-  ],
+const mode = ref<"totp" | "backup">("totp");
+const mfaRules = computed(() => ({
+  code:
+    mode.value === "totp"
+      ? [
+          { required: true, message: t("core.login.mfaCodeRequired"), trigger: "blur" },
+          {
+            pattern: /^\d{6}$/,
+            message: t("core.login.mfaCodeFormatError"),
+            trigger: "blur",
+          },
+        ]
+      : [
+          { required: true, message: t("core.login.mfaBackupCodeRequired"), trigger: "blur" },
+          { min: 8, message: t("core.login.mfaBackupCodeFormatError"), trigger: "blur" },
+        ],
+}));
+
+const switchMode = (next: "totp" | "backup") => {
+  if (mode.value === next) return;
+  mode.value = next;
+  mfaForm.value.code = "";
+  mfaFormRef.value?.clearValidate?.();
 };
 
 const handleSubmit = async () => {
@@ -127,7 +168,13 @@ const cancelMfa = async () => {
   text-align: center;
   font-size: 13px;
   color: var(--el-text-color-secondary);
-  margin-bottom: 24px;
+  margin-bottom: 12px;
+}
+.mfa-mode-switch {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
 }
 .w-full {
   width: 100%;

@@ -11,7 +11,7 @@ import "authentication/service/v1/authentication.proto";
 
 // MFA（多因素认证）服务 HTTP 桥接。
 // 管理侧 RPC（GetMFAStatus/ListEnrolledMethods/StartEnrollMethod/ConfirmEnrollMethod/
-// DisableMFA/RevokeMFADevice）需登录态，走正常 auth+authz 中间件，不加 security:{}。
+// GenerateBackupCodes/ListBackupCodes/DisableMFA/RevokeMFADevice）需登录态，走正常 auth+authz 中间件，不加 security:{}。
 // 登录挑战侧 RPC（VerifyMFAChallenge）免鉴权，加 security:{} 并加入 rest_server 白名单。
 service MfaService {
   // 查询当前登录用户 MFA 总览
@@ -41,6 +41,21 @@ service MfaService {
     option (google.api.http) = {
       post: "/admin/v1/mfa/enroll/confirm"
       body: "*"
+    };
+  }
+
+  // 生成/刷新一次性备用码（返回明文，仅展示一次；需当前 TOTP 码 step-up）
+  rpc GenerateBackupCodes (authentication.service.v1.GenerateBackupCodesRequest) returns (authentication.service.v1.GenerateBackupCodesResponse) {
+    option (google.api.http) = {
+      post: "/admin/v1/mfa/backup-codes/generate"
+      body: "*"
+    };
+  }
+
+  // 查询备用码剩余数量与生成时间（不返回明文）
+  rpc ListBackupCodes (authentication.service.v1.ListBackupCodesRequest) returns (authentication.service.v1.ListBackupCodesResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/mfa/backup-codes"
     };
   }
 

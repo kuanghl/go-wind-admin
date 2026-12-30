@@ -25,6 +25,8 @@ const (
 	MfaService_ListEnrolledMethods_FullMethodName = "/admin.service.v1.MfaService/ListEnrolledMethods"
 	MfaService_StartEnrollMethod_FullMethodName   = "/admin.service.v1.MfaService/StartEnrollMethod"
 	MfaService_ConfirmEnrollMethod_FullMethodName = "/admin.service.v1.MfaService/ConfirmEnrollMethod"
+	MfaService_GenerateBackupCodes_FullMethodName = "/admin.service.v1.MfaService/GenerateBackupCodes"
+	MfaService_ListBackupCodes_FullMethodName     = "/admin.service.v1.MfaService/ListBackupCodes"
 	MfaService_DisableMFA_FullMethodName          = "/admin.service.v1.MfaService/DisableMFA"
 	MfaService_RevokeMFADevice_FullMethodName     = "/admin.service.v1.MfaService/RevokeMFADevice"
 	MfaService_VerifyMFAChallenge_FullMethodName  = "/admin.service.v1.MfaService/VerifyMFAChallenge"
@@ -47,6 +49,10 @@ type MfaServiceClient interface {
 	StartEnrollMethod(ctx context.Context, in *v1.StartEnrollMethodRequest, opts ...grpc.CallOption) (*v1.StartEnrollMethodResponse, error)
 	// 确认注册 MFA 方法（提交首码完成绑定）
 	ConfirmEnrollMethod(ctx context.Context, in *v1.ConfirmEnrollMethodRequest, opts ...grpc.CallOption) (*v1.ConfirmEnrollMethodResponse, error)
+	// 生成/刷新一次性备用码（返回明文，仅展示一次；需当前 TOTP 码 step-up）
+	GenerateBackupCodes(ctx context.Context, in *v1.GenerateBackupCodesRequest, opts ...grpc.CallOption) (*v1.GenerateBackupCodesResponse, error)
+	// 查询备用码剩余数量与生成时间（不返回明文）
+	ListBackupCodes(ctx context.Context, in *v1.ListBackupCodesRequest, opts ...grpc.CallOption) (*v1.ListBackupCodesResponse, error)
 	// 禁用/移除已注册 MFA 凭证。
 	// 注意：kratos http 生成器不支持 DELETE 请求体（handler 只 BindQuery），
 	// 而 TS 生成器默认把 message 序列化为 body——为两端一致改用 POST + body。
@@ -108,6 +114,26 @@ func (c *mfaServiceClient) ConfirmEnrollMethod(ctx context.Context, in *v1.Confi
 	return out, nil
 }
 
+func (c *mfaServiceClient) GenerateBackupCodes(ctx context.Context, in *v1.GenerateBackupCodesRequest, opts ...grpc.CallOption) (*v1.GenerateBackupCodesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.GenerateBackupCodesResponse)
+	err := c.cc.Invoke(ctx, MfaService_GenerateBackupCodes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mfaServiceClient) ListBackupCodes(ctx context.Context, in *v1.ListBackupCodesRequest, opts ...grpc.CallOption) (*v1.ListBackupCodesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.ListBackupCodesResponse)
+	err := c.cc.Invoke(ctx, MfaService_ListBackupCodes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *mfaServiceClient) DisableMFA(ctx context.Context, in *v1.DisableMFARequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
@@ -155,6 +181,10 @@ type MfaServiceServer interface {
 	StartEnrollMethod(context.Context, *v1.StartEnrollMethodRequest) (*v1.StartEnrollMethodResponse, error)
 	// 确认注册 MFA 方法（提交首码完成绑定）
 	ConfirmEnrollMethod(context.Context, *v1.ConfirmEnrollMethodRequest) (*v1.ConfirmEnrollMethodResponse, error)
+	// 生成/刷新一次性备用码（返回明文，仅展示一次；需当前 TOTP 码 step-up）
+	GenerateBackupCodes(context.Context, *v1.GenerateBackupCodesRequest) (*v1.GenerateBackupCodesResponse, error)
+	// 查询备用码剩余数量与生成时间（不返回明文）
+	ListBackupCodes(context.Context, *v1.ListBackupCodesRequest) (*v1.ListBackupCodesResponse, error)
 	// 禁用/移除已注册 MFA 凭证。
 	// 注意：kratos http 生成器不支持 DELETE 请求体（handler 只 BindQuery），
 	// 而 TS 生成器默认把 message 序列化为 body——为两端一致改用 POST + body。
@@ -187,6 +217,12 @@ func (UnimplementedMfaServiceServer) StartEnrollMethod(context.Context, *v1.Star
 }
 func (UnimplementedMfaServiceServer) ConfirmEnrollMethod(context.Context, *v1.ConfirmEnrollMethodRequest) (*v1.ConfirmEnrollMethodResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ConfirmEnrollMethod not implemented")
+}
+func (UnimplementedMfaServiceServer) GenerateBackupCodes(context.Context, *v1.GenerateBackupCodesRequest) (*v1.GenerateBackupCodesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GenerateBackupCodes not implemented")
+}
+func (UnimplementedMfaServiceServer) ListBackupCodes(context.Context, *v1.ListBackupCodesRequest) (*v1.ListBackupCodesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListBackupCodes not implemented")
 }
 func (UnimplementedMfaServiceServer) DisableMFA(context.Context, *v1.DisableMFARequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DisableMFA not implemented")
@@ -290,6 +326,42 @@ func _MfaService_ConfirmEnrollMethod_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MfaService_GenerateBackupCodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.GenerateBackupCodesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MfaServiceServer).GenerateBackupCodes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MfaService_GenerateBackupCodes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MfaServiceServer).GenerateBackupCodes(ctx, req.(*v1.GenerateBackupCodesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MfaService_ListBackupCodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ListBackupCodesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MfaServiceServer).ListBackupCodes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MfaService_ListBackupCodes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MfaServiceServer).ListBackupCodes(ctx, req.(*v1.ListBackupCodesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _MfaService_DisableMFA_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(v1.DisableMFARequest)
 	if err := dec(in); err != nil {
@@ -366,6 +438,14 @@ var MfaService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ConfirmEnrollMethod",
 			Handler:    _MfaService_ConfirmEnrollMethod_Handler,
+		},
+		{
+			MethodName: "GenerateBackupCodes",
+			Handler:    _MfaService_GenerateBackupCodes_Handler,
+		},
+		{
+			MethodName: "ListBackupCodes",
+			Handler:    _MfaService_ListBackupCodes_Handler,
 		},
 		{
 			MethodName: "DisableMFA",

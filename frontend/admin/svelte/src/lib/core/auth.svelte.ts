@@ -124,10 +124,17 @@ export async function login(
 	}
 }
 
-export async function verifyMfa(totpCode: string): Promise<{ mfaRequired: boolean }> {
+export async function verifyMfa(
+	code: string,
+	mode: 'totp' | 'backup' = 'totp',
+): Promise<{ mfaRequired: boolean }> {
 	const operationId = auth.mfaOperationId;
 	if (!operationId) throw new Error('缺少 MFA 挑战标识');
-	const resp = await verifyMfaRequest({ operationId, totpCode });
+	const resp = await verifyMfaRequest(
+		mode === 'backup'
+			? { operationId, backupCode: code }
+			: { operationId, totpCode: code },
+	);
 	return applyLoginResponse(resp);
 }
 

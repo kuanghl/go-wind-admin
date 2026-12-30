@@ -17,25 +17,46 @@ const authStore = useAuthStore();
 const accessStore = useAccessStore();
 const route = useRoute();
 
-// 顶部标题与说明（AuthenticationLogin 自带 header 插槽能力有限，用副标题提示）
-const subtitle = ref($t('authentication.mfaDesc'));
+const mode = ref<'totp' | 'backup'>('totp');
+const subtitle = computed(() =>
+  mode.value === 'totp'
+    ? $t('authentication.mfaDesc')
+    : $t('page.auth.mfaBackupDesc'),
+);
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
       component: 'VbenInput',
-      componentProps: {
-        placeholder: $t('authentication.mfaCodePlaceholder'),
-        autocomplete: 'one-time-code',
-        inputmode: 'numeric',
-        maxlength: 6,
-      },
-      fieldName: 'totpCode',
-      label: $t('authentication.mfaCodeLabel'),
-      rules: z
-        .string()
-        .min(1, { message: $t('authentication.mfaCodeRequired') })
-        .regex(/^\d{6}$/, { message: $t('authentication.mfaCodeFormatError') }),
+      componentProps:
+        mode.value === 'totp'
+          ? {
+              placeholder: $t('authentication.mfaCodePlaceholder'),
+              autocomplete: 'one-time-code',
+              inputmode: 'numeric',
+              maxlength: 6,
+            }
+          : {
+              placeholder: $t('page.auth.mfaBackupCodePlaceholder'),
+              autocomplete: 'off',
+              inputmode: 'text',
+              maxlength: 16,
+            },
+      fieldName: 'code',
+      label:
+        mode.value === 'totp'
+          ? $t('authentication.mfaCodeLabel')
+          : $t('page.auth.mfaBackupCodeLabel'),
+      rules:
+        mode.value === 'totp'
+          ? z
+              .string()
+              .min(1, { message: $t('authentication.mfaCodeRequired') })
+              .regex(/^\d{6}$/, { message: $t('authentication.mfaCodeFormatError') })
+          : z
+              .string()
+              .min(1, { message: $t('page.auth.mfaBackupCodeRequired') })
+              .min(8, { message: $t('page.auth.mfaBackupCodeFormatError') }),
     },
   ];
 });
@@ -49,8 +70,9 @@ async function handleSubmit(values: Record<string, any>) {
   const redirect = (route.query.redirect as string) || '';
   const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '';
   // 有 redirect 才传 onSuccess（覆盖默认 homePath 跳转）；空时走默认跳转
+  const code = String(values.code ?? '').trim();
   const result = await authStore.completeMfaChallenge(
-    values.totpCode,
+    code,
     safeRedirect ? async () => { await router.replace(safeRedirect); } : undefined,
   );
   if (!result?.userInfo) {
@@ -100,7 +122,28 @@ onMounted(() => {
     <div
       class="rounded-3xl border border-border bg-card p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
     >
+      <div class="mfa-mode-switch">
+        <button
+          type="button"
+          class="mfa-mode-btn"
+          :class="{ 'is-active': mode === 'totp' }"
+          :aria-pressed="mode === 'totp'"
+          @click="mode = 'totp'"
+        >
+          {{ $t('page.auth.mfaTotpMode') }}
+        </button>
+        <button
+          type="button"
+          class="mfa-mode-btn"
+          :class="{ 'is-active': mode === 'backup' }"
+          :aria-pressed="mode === 'backup'"
+          @click="mode = 'backup'"
+        >
+          {{ $t('page.auth.mfaBackupMode') }}
+        </button>
+      </div>
       <AuthenticationLogin
+        :key="mode"
         :form-schema="formSchema"
         :loading="authStore.loginLoading"
         :show-code-login="false"
@@ -123,6 +166,32 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.mfa-mode-switch {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.mfa-mode-btn {
+  padding: 6px 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mfa-mode-btn.is-active {
+  border-color: hsl(var(--primary));
+  background: color-mix(in srgb, hsl(var(--primary)) 10%, transparent);
+  color: hsl(var(--primary));
+}
+.mfa-mode-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--ring));
+}
+
 :deep(.mfa-cancel-btn) {
   margin-top: 8px;
   width: 100%;

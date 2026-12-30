@@ -2,12 +2,14 @@ package service
 
 import (
 	"fmt"
+	"regexp"
 	"testing"
 	"time"
 
 	"github.com/pquerna/otp"
 	otpTotp "github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/require"
+	"github.com/tx7do/go-utils/password"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
@@ -189,4 +191,40 @@ func TestMfaBuildEnrolledProto(t *testing.T) {
 	require.Equal(t, "12", out[1].GetId())
 	require.False(t, out[1].GetEnabled())
 	require.Nil(t, out[1].GetCreatedAt())
+}
+
+// TestMfaBackupCodeHelpers 验证备用恢复码的格式归一化、随机生成与哈希校验。
+func TestMfaBackupCodeHelpers(t *testing.T) {
+	require.Equal(t, "ABCD-EFGH", normalizeBackupCode("abcd-efgh"))
+	require.Equal(t, "ABCD-EFGH", normalizeBackupCode("abcd efgh"))
+	require.Equal(t, "ABCD-EFGH", normalizeBackupCode("  abcdefgh  "))
+	require.Equal(t, "", normalizeBackupCode("   "))
+
+	codes, err := generateBackupCodes(mfaBackupCodeDefaultCount)
+	require.NoError(t, err)
+	require.Len(t, codes, mfaBackupCodeDefaultCount)
+
+	pattern := regexp.MustCompile(`^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$`)
+	seen := make(map[string]struct{}, len(codes))
+	for _, code := range codes {
+		require.Regexp(t, pattern, code, "备用码格式应为 XXXX-XXXX 且避开易混淆字符")
+		_, dup := seen[code]
+		require.False(t, dup, "生成的备用码不应重复：%s", code)
+		seen[code] = struct{}{}
+	}
+
+	svc := &MfaService{passwordCrypto: password.NewBCryptCrypto(4)}
+	hashes, err := svc.hashBackupCodes(codes[:2])
+	require.NoError(t, err)
+	require.Len(t, hashes, 2)
+	for i, hash := range hashes {
+		require.NotEqual(t, codes[i], hash, "落库值必须是哈希而非明文")
+		ok, verr := svc.passwordCrypto.Verify(normalizeBackupCode(codes[i]), hash)
+		require.NoError(t, verr)
+		require.True(t, ok, "哈希应可校验回原备用码")
+	}
+
+	noCrypto := &MfaService{}
+	_, err = noCrypto.hashBackupCodes(codes[:1])
+	require.Error(t, err, "未配置密码加密器时哈希应报错")
 }

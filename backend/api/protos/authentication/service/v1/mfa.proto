@@ -107,6 +107,8 @@ message StartEnrollMethodResponse {
   optional google.protobuf.Timestamp expires_at = 10;
   // 临时操作 id，用于 ConfirmEnrollMethod / 后续验证
   string operation_id = 11;
+  // 一次性备用恢复码明文（仅本次响应返回；服务端仅保存哈希，确认绑定后生效）
+  repeated string backup_codes = 12;
 }
 
 message TOTPResult {
@@ -199,6 +201,8 @@ message VerifyMFAChallengeResponse {
 message GenerateBackupCodesRequest {
   // 要生成的数量
   optional int32 count = 1 [(gnostic.openapi.v3.property) = { description: "生成备份码数量" }];
+  // step-up：当前有效 TOTP 验证码（重新生成备用码时必填）
+  string totp_code = 2 [(gnostic.openapi.v3.property) = { description: "当前 TOTP 验证码" }];
 }
 message GenerateBackupCodesResponse {
   // 明文备份码：仅返回一次，客户端需提示用户保存

@@ -140,6 +140,8 @@ type Tx struct {
 	User *UserClient
 	// UserCredential is the client for interacting with the UserCredential builders.
 	UserCredential *UserCredentialClient
+	// UserMfaBackupCode is the client for interacting with the UserMfaBackupCode builders.
+	UserMfaBackupCode *UserMfaBackupCodeClient
 	// UserMfaFactor is the client for interacting with the UserMfaFactor builders.
 	UserMfaFactor *UserMfaFactorClient
 	// UserOrgUnit is the client for interacting with the UserOrgUnit builders.
@@ -355,6 +357,7 @@ func (tx *Tx) init() {
 	tx.Tenant = NewTenantClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserCredential = NewUserCredentialClient(tx.config)
+	tx.UserMfaBackupCode = NewUserMfaBackupCodeClient(tx.config)
 	tx.UserMfaFactor = NewUserMfaFactorClient(tx.config)
 	tx.UserOrgUnit = NewUserOrgUnitClient(tx.config)
 	tx.UserPosition = NewUserPositionClient(tx.config)

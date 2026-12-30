@@ -1,0 +1,9 @@
+{
+  "totpMode": "Authenticator code",
+  "backupMode": "Backup code",
+  "backupDesc": "Enter a one-time backup recovery code saved when MFA was enabled. Each code can be used only once.",
+  "backupCodeLabel": "Backup recovery code",
+  "backupCodePlaceholder": "e.g. ABCD-EFGH",
+  "backupCodeRequired": "Please enter a backup code",
+  "backupCodeFormatError": "A backup code is 8 characters, optionally with a hyphen"
+}

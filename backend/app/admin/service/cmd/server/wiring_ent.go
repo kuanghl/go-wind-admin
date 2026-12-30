@@ -91,6 +91,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	configRepo := data.NewConfigRepo(ctx, entClient, redisClient)
 	userCredentialRepo := data.NewUserCredentialRepo(ctx, entClient, passwordCrypto, configRepo)
 	userMfaFactorRepo := data.NewUserMfaFactorRepo(ctx, entClient)
+	userMfaBackupCodeRepo := data.NewUserMfaBackupCodeRepo(ctx, entClient)
 	loginPolicyRepo := data.NewLoginPolicyRepo(ctx, entClient)
 
 	// 组织架构与租户
@@ -220,7 +221,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// 认证与登录策略
 	authenticationService := service.NewAuthenticationService(ctx, userRepo, userCredentialRepo, roleRepo, tenantRepo, membershipRepo, orgUnitRepo, roleOrgUnitRepo, roleFieldPermissionRepo, permissionRepo, authenticator, clientType, captcha, loginRateLimiter, loginPolicyRepo, userMfaFactorRepo, mfaChallengeCache, ssoStateCache, geoClient, transactionalMailer, vcodeCache, notificationService)
-	mfaService := service.NewMfaService(ctx, userMfaFactorRepo, mfaChallengeCache, authenticator, loginRateLimiter, userRepo)
+	mfaService := service.NewMfaService(ctx, userMfaFactorRepo, userMfaBackupCodeRepo, mfaChallengeCache, authenticator, loginRateLimiter, userRepo, passwordCrypto)
 	loginPolicyService := service.NewLoginPolicyService(ctx, loginPolicyRepo)
 
 	// 身份与组织

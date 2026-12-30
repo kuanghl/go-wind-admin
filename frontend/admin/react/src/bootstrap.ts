@@ -37,7 +37,13 @@ export async function bootstrap() {
   // 后端调用与口令加密（密钥属宿主 env）全部由宿主实现 AuthGateway
   setAuthGateway({
     login: (params) => loginMutation.execute(params as Parameters<typeof loginMutation.execute>[0]),
-    verifyMfa: (params) => verifyMfaMutation.execute(params),
+    verifyMfa: (params) => {
+      const code = String(params?.totpCode ?? '').trim();
+      const request = /^\d{6}$/.test(code)
+        ? { operationId: params.operationId, totpCode: code }
+        : { operationId: params.operationId, backupCode: code };
+      return verifyMfaMutation.execute(request as Parameters<typeof verifyMfaMutation.execute>[0]);
+    },
     ssoLogin: (params) => apiClient.authenticationService.SsoLogin(params),
     logout: () => logoutMutation.execute({}),
     refresh: () => refreshTokenMutation.execute(undefined),

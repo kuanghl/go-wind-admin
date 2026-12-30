@@ -74,6 +74,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
 	"go-wind-admin/app/admin/service/internal/data/ent/user"
 	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
+	"go-wind-admin/app/admin/service/internal/data/ent/usermfabackupcode"
 	"go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
@@ -164,6 +165,7 @@ const (
 	TypeTenant                   = "Tenant"
 	TypeUser                     = "User"
 	TypeUserCredential           = "UserCredential"
+	TypeUserMfaBackupCode        = "UserMfaBackupCode"
 	TypeUserMfaFactor            = "UserMfaFactor"
 	TypeUserOrgUnit              = "UserOrgUnit"
 	TypeUserPosition             = "UserPosition"
@@ -100372,6 +100374,976 @@ func (m *UserCredentialMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *UserCredentialMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown UserCredential edge %s", name)
+}
+
+// UserMfaBackupCodeMutation represents an operation that mutates the UserMfaBackupCode nodes in the graph.
+type UserMfaBackupCodeMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int64
+	created_at    *time.Time
+	updated_at    *time.Time
+	deleted_at    *time.Time
+	tenant_id     *int64
+	addtenant_id  *int64
+	user_id       *int64
+	adduser_id    *int64
+	factor_id     *int64
+	addfactor_id  *int64
+	code_hash     *string
+	used_at       *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*UserMfaBackupCode, error)
+	predicates    []predicate.UserMfaBackupCode
+}
+
+var _ ent.Mutation = (*UserMfaBackupCodeMutation)(nil)
+
+// usermfabackupcodeOption allows management of the mutation configuration using functional options.
+type usermfabackupcodeOption func(*UserMfaBackupCodeMutation)
+
+// newUserMfaBackupCodeMutation creates new mutation for the UserMfaBackupCode entity.
+func newUserMfaBackupCodeMutation(c config, op Op, opts ...usermfabackupcodeOption) *UserMfaBackupCodeMutation {
+	m := &UserMfaBackupCodeMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUserMfaBackupCode,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUserMfaBackupCodeID sets the ID field of the mutation.
+func withUserMfaBackupCodeID(id int64) usermfabackupcodeOption {
+	return func(m *UserMfaBackupCodeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserMfaBackupCode
+		)
+		m.oldValue = func(ctx context.Context) (*UserMfaBackupCode, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserMfaBackupCode.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserMfaBackupCode sets the old UserMfaBackupCode of the mutation.
+func withUserMfaBackupCode(node *UserMfaBackupCode) usermfabackupcodeOption {
+	return func(m *UserMfaBackupCodeMutation) {
+		m.oldValue = func(context.Context) (*UserMfaBackupCode, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserMfaBackupCodeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserMfaBackupCodeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UserMfaBackupCode entities.
+func (m *UserMfaBackupCodeMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserMfaBackupCodeMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserMfaBackupCodeMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UserMfaBackupCode.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UserMfaBackupCodeMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UserMfaBackupCodeMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UserMfaBackupCode entity.
+// If the UserMfaBackupCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMfaBackupCodeMutation) OldCreatedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *UserMfaBackupCodeMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[usermfabackupcode.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[usermfabackupcode.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UserMfaBackupCodeMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, usermfabackupcode.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UserMfaBackupCodeMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UserMfaBackupCodeMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UserMfaBackupCode entity.
+// If the UserMfaBackupCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMfaBackupCodeMutation) OldUpdatedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *UserMfaBackupCodeMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[usermfabackupcode.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[usermfabackupcode.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UserMfaBackupCodeMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, usermfabackupcode.FieldUpdatedAt)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *UserMfaBackupCodeMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *UserMfaBackupCodeMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the UserMfaBackupCode entity.
+// If the UserMfaBackupCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMfaBackupCodeMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *UserMfaBackupCodeMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[usermfabackupcode.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[usermfabackupcode.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *UserMfaBackupCodeMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, usermfabackupcode.FieldDeletedAt)
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (m *UserMfaBackupCodeMutation) SetTenantID(i int64) {
+	m.tenant_id = &i
+	m.addtenant_id = nil
+}
+
+// TenantID returns the value of the "tenant_id" field in the mutation.
+func (m *UserMfaBackupCodeMutation) TenantID() (r int64, exists bool) {
+	v := m.tenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTenantID returns the old "tenant_id" field's value of the UserMfaBackupCode entity.
+// If the UserMfaBackupCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMfaBackupCodeMutation) OldTenantID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTenantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTenantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTenantID: %w", err)
+	}
+	return oldValue.TenantID, nil
+}
+
+// AddTenantID adds i to the "tenant_id" field.
+func (m *UserMfaBackupCodeMutation) AddTenantID(i int64) {
+	if m.addtenant_id != nil {
+		*m.addtenant_id += i
+	} else {
+		m.addtenant_id = &i
+	}
+}
+
+// AddedTenantID returns the value that was added to the "tenant_id" field in this mutation.
+func (m *UserMfaBackupCodeMutation) AddedTenantID() (r int64, exists bool) {
+	v := m.addtenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (m *UserMfaBackupCodeMutation) ClearTenantID() {
+	m.tenant_id = nil
+	m.addtenant_id = nil
+	m.clearedFields[usermfabackupcode.FieldTenantID] = struct{}{}
+}
+
+// TenantIDCleared returns if the "tenant_id" field was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) TenantIDCleared() bool {
+	_, ok := m.clearedFields[usermfabackupcode.FieldTenantID]
+	return ok
+}
+
+// ResetTenantID resets all changes to the "tenant_id" field.
+func (m *UserMfaBackupCodeMutation) ResetTenantID() {
+	m.tenant_id = nil
+	m.addtenant_id = nil
+	delete(m.clearedFields, usermfabackupcode.FieldTenantID)
+}
+
+// SetUserID sets the "user_id" field.
+func (m *UserMfaBackupCodeMutation) SetUserID(i int64) {
+	m.user_id = &i
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *UserMfaBackupCodeMutation) UserID() (r int64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the UserMfaBackupCode entity.
+// If the UserMfaBackupCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMfaBackupCodeMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds i to the "user_id" field.
+func (m *UserMfaBackupCodeMutation) AddUserID(i int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += i
+	} else {
+		m.adduser_id = &i
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *UserMfaBackupCodeMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *UserMfaBackupCodeMutation) ClearUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	m.clearedFields[usermfabackupcode.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[usermfabackupcode.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *UserMfaBackupCodeMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	delete(m.clearedFields, usermfabackupcode.FieldUserID)
+}
+
+// SetFactorID sets the "factor_id" field.
+func (m *UserMfaBackupCodeMutation) SetFactorID(i int64) {
+	m.factor_id = &i
+	m.addfactor_id = nil
+}
+
+// FactorID returns the value of the "factor_id" field in the mutation.
+func (m *UserMfaBackupCodeMutation) FactorID() (r int64, exists bool) {
+	v := m.factor_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFactorID returns the old "factor_id" field's value of the UserMfaBackupCode entity.
+// If the UserMfaBackupCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMfaBackupCodeMutation) OldFactorID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFactorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFactorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFactorID: %w", err)
+	}
+	return oldValue.FactorID, nil
+}
+
+// AddFactorID adds i to the "factor_id" field.
+func (m *UserMfaBackupCodeMutation) AddFactorID(i int64) {
+	if m.addfactor_id != nil {
+		*m.addfactor_id += i
+	} else {
+		m.addfactor_id = &i
+	}
+}
+
+// AddedFactorID returns the value that was added to the "factor_id" field in this mutation.
+func (m *UserMfaBackupCodeMutation) AddedFactorID() (r int64, exists bool) {
+	v := m.addfactor_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFactorID clears the value of the "factor_id" field.
+func (m *UserMfaBackupCodeMutation) ClearFactorID() {
+	m.factor_id = nil
+	m.addfactor_id = nil
+	m.clearedFields[usermfabackupcode.FieldFactorID] = struct{}{}
+}
+
+// FactorIDCleared returns if the "factor_id" field was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) FactorIDCleared() bool {
+	_, ok := m.clearedFields[usermfabackupcode.FieldFactorID]
+	return ok
+}
+
+// ResetFactorID resets all changes to the "factor_id" field.
+func (m *UserMfaBackupCodeMutation) ResetFactorID() {
+	m.factor_id = nil
+	m.addfactor_id = nil
+	delete(m.clearedFields, usermfabackupcode.FieldFactorID)
+}
+
+// SetCodeHash sets the "code_hash" field.
+func (m *UserMfaBackupCodeMutation) SetCodeHash(s string) {
+	m.code_hash = &s
+}
+
+// CodeHash returns the value of the "code_hash" field in the mutation.
+func (m *UserMfaBackupCodeMutation) CodeHash() (r string, exists bool) {
+	v := m.code_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCodeHash returns the old "code_hash" field's value of the UserMfaBackupCode entity.
+// If the UserMfaBackupCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMfaBackupCodeMutation) OldCodeHash(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCodeHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCodeHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeHash: %w", err)
+	}
+	return oldValue.CodeHash, nil
+}
+
+// ClearCodeHash clears the value of the "code_hash" field.
+func (m *UserMfaBackupCodeMutation) ClearCodeHash() {
+	m.code_hash = nil
+	m.clearedFields[usermfabackupcode.FieldCodeHash] = struct{}{}
+}
+
+// CodeHashCleared returns if the "code_hash" field was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) CodeHashCleared() bool {
+	_, ok := m.clearedFields[usermfabackupcode.FieldCodeHash]
+	return ok
+}
+
+// ResetCodeHash resets all changes to the "code_hash" field.
+func (m *UserMfaBackupCodeMutation) ResetCodeHash() {
+	m.code_hash = nil
+	delete(m.clearedFields, usermfabackupcode.FieldCodeHash)
+}
+
+// SetUsedAt sets the "used_at" field.
+func (m *UserMfaBackupCodeMutation) SetUsedAt(t time.Time) {
+	m.used_at = &t
+}
+
+// UsedAt returns the value of the "used_at" field in the mutation.
+func (m *UserMfaBackupCodeMutation) UsedAt() (r time.Time, exists bool) {
+	v := m.used_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUsedAt returns the old "used_at" field's value of the UserMfaBackupCode entity.
+// If the UserMfaBackupCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMfaBackupCodeMutation) OldUsedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUsedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUsedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUsedAt: %w", err)
+	}
+	return oldValue.UsedAt, nil
+}
+
+// ClearUsedAt clears the value of the "used_at" field.
+func (m *UserMfaBackupCodeMutation) ClearUsedAt() {
+	m.used_at = nil
+	m.clearedFields[usermfabackupcode.FieldUsedAt] = struct{}{}
+}
+
+// UsedAtCleared returns if the "used_at" field was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) UsedAtCleared() bool {
+	_, ok := m.clearedFields[usermfabackupcode.FieldUsedAt]
+	return ok
+}
+
+// ResetUsedAt resets all changes to the "used_at" field.
+func (m *UserMfaBackupCodeMutation) ResetUsedAt() {
+	m.used_at = nil
+	delete(m.clearedFields, usermfabackupcode.FieldUsedAt)
+}
+
+// Where appends a list predicates to the UserMfaBackupCodeMutation builder.
+func (m *UserMfaBackupCodeMutation) Where(ps ...predicate.UserMfaBackupCode) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UserMfaBackupCodeMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UserMfaBackupCodeMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UserMfaBackupCode, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UserMfaBackupCodeMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UserMfaBackupCodeMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UserMfaBackupCode).
+func (m *UserMfaBackupCodeMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UserMfaBackupCodeMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, usermfabackupcode.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, usermfabackupcode.FieldUpdatedAt)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, usermfabackupcode.FieldDeletedAt)
+	}
+	if m.tenant_id != nil {
+		fields = append(fields, usermfabackupcode.FieldTenantID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, usermfabackupcode.FieldUserID)
+	}
+	if m.factor_id != nil {
+		fields = append(fields, usermfabackupcode.FieldFactorID)
+	}
+	if m.code_hash != nil {
+		fields = append(fields, usermfabackupcode.FieldCodeHash)
+	}
+	if m.used_at != nil {
+		fields = append(fields, usermfabackupcode.FieldUsedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UserMfaBackupCodeMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case usermfabackupcode.FieldCreatedAt:
+		return m.CreatedAt()
+	case usermfabackupcode.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case usermfabackupcode.FieldDeletedAt:
+		return m.DeletedAt()
+	case usermfabackupcode.FieldTenantID:
+		return m.TenantID()
+	case usermfabackupcode.FieldUserID:
+		return m.UserID()
+	case usermfabackupcode.FieldFactorID:
+		return m.FactorID()
+	case usermfabackupcode.FieldCodeHash:
+		return m.CodeHash()
+	case usermfabackupcode.FieldUsedAt:
+		return m.UsedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserMfaBackupCodeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case usermfabackupcode.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case usermfabackupcode.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case usermfabackupcode.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	case usermfabackupcode.FieldTenantID:
+		return m.OldTenantID(ctx)
+	case usermfabackupcode.FieldUserID:
+		return m.OldUserID(ctx)
+	case usermfabackupcode.FieldFactorID:
+		return m.OldFactorID(ctx)
+	case usermfabackupcode.FieldCodeHash:
+		return m.OldCodeHash(ctx)
+	case usermfabackupcode.FieldUsedAt:
+		return m.OldUsedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserMfaBackupCode field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserMfaBackupCodeMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case usermfabackupcode.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case usermfabackupcode.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case usermfabackupcode.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	case usermfabackupcode.FieldTenantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTenantID(v)
+		return nil
+	case usermfabackupcode.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case usermfabackupcode.FieldFactorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFactorID(v)
+		return nil
+	case usermfabackupcode.FieldCodeHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCodeHash(v)
+		return nil
+	case usermfabackupcode.FieldUsedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUsedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserMfaBackupCode field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UserMfaBackupCodeMutation) AddedFields() []string {
+	var fields []string
+	if m.addtenant_id != nil {
+		fields = append(fields, usermfabackupcode.FieldTenantID)
+	}
+	if m.adduser_id != nil {
+		fields = append(fields, usermfabackupcode.FieldUserID)
+	}
+	if m.addfactor_id != nil {
+		fields = append(fields, usermfabackupcode.FieldFactorID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UserMfaBackupCodeMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case usermfabackupcode.FieldTenantID:
+		return m.AddedTenantID()
+	case usermfabackupcode.FieldUserID:
+		return m.AddedUserID()
+	case usermfabackupcode.FieldFactorID:
+		return m.AddedFactorID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserMfaBackupCodeMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case usermfabackupcode.FieldTenantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTenantID(v)
+		return nil
+	case usermfabackupcode.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case usermfabackupcode.FieldFactorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFactorID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserMfaBackupCode numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UserMfaBackupCodeMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(usermfabackupcode.FieldCreatedAt) {
+		fields = append(fields, usermfabackupcode.FieldCreatedAt)
+	}
+	if m.FieldCleared(usermfabackupcode.FieldUpdatedAt) {
+		fields = append(fields, usermfabackupcode.FieldUpdatedAt)
+	}
+	if m.FieldCleared(usermfabackupcode.FieldDeletedAt) {
+		fields = append(fields, usermfabackupcode.FieldDeletedAt)
+	}
+	if m.FieldCleared(usermfabackupcode.FieldTenantID) {
+		fields = append(fields, usermfabackupcode.FieldTenantID)
+	}
+	if m.FieldCleared(usermfabackupcode.FieldUserID) {
+		fields = append(fields, usermfabackupcode.FieldUserID)
+	}
+	if m.FieldCleared(usermfabackupcode.FieldFactorID) {
+		fields = append(fields, usermfabackupcode.FieldFactorID)
+	}
+	if m.FieldCleared(usermfabackupcode.FieldCodeHash) {
+		fields = append(fields, usermfabackupcode.FieldCodeHash)
+	}
+	if m.FieldCleared(usermfabackupcode.FieldUsedAt) {
+		fields = append(fields, usermfabackupcode.FieldUsedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UserMfaBackupCodeMutation) ClearField(name string) error {
+	switch name {
+	case usermfabackupcode.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case usermfabackupcode.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case usermfabackupcode.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	case usermfabackupcode.FieldTenantID:
+		m.ClearTenantID()
+		return nil
+	case usermfabackupcode.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case usermfabackupcode.FieldFactorID:
+		m.ClearFactorID()
+		return nil
+	case usermfabackupcode.FieldCodeHash:
+		m.ClearCodeHash()
+		return nil
+	case usermfabackupcode.FieldUsedAt:
+		m.ClearUsedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown UserMfaBackupCode nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UserMfaBackupCodeMutation) ResetField(name string) error {
+	switch name {
+	case usermfabackupcode.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case usermfabackupcode.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case usermfabackupcode.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	case usermfabackupcode.FieldTenantID:
+		m.ResetTenantID()
+		return nil
+	case usermfabackupcode.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case usermfabackupcode.FieldFactorID:
+		m.ResetFactorID()
+		return nil
+	case usermfabackupcode.FieldCodeHash:
+		m.ResetCodeHash()
+		return nil
+	case usermfabackupcode.FieldUsedAt:
+		m.ResetUsedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown UserMfaBackupCode field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UserMfaBackupCodeMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UserMfaBackupCodeMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UserMfaBackupCodeMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UserMfaBackupCodeMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UserMfaBackupCodeMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UserMfaBackupCodeMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown UserMfaBackupCode unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UserMfaBackupCodeMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown UserMfaBackupCode edge %s", name)
 }
 
 // UserMfaFactorMutation represents an operation that mutates the UserMfaFactor nodes in the graph.

@@ -76,6 +76,14 @@ func NewUserMfaFactorRepoForTest(entClient *entCrud.EntClient[*ent.Client]) *Use
 	}
 }
 
+// NewUserMfaBackupCodeRepoForTest 与生产 NewUserMfaBackupCodeRepo 逐字段一致（log 换 NopLogger）。
+func NewUserMfaBackupCodeRepoForTest(entClient *entCrud.EntClient[*ent.Client]) *UserMfaBackupCodeRepo {
+	return &UserMfaBackupCodeRepo{
+		entClient: entClient,
+		log:       bLogger.NewHelper(bLogger.NopLogger()),
+	}
+}
+
 // NewPermissionRepoForTest 与生产 NewPermissionRepo 逐字段一致（log 换 NopLogger；
 // 关联子 repo 复用 repo_testkit.go 的 testkit 私有构造器），并调用 init()。
 func NewPermissionRepoForTest(entClient *entCrud.EntClient[*ent.Client]) *PermissionRepo {

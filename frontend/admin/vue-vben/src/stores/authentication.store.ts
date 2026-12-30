@@ -200,10 +200,11 @@ export const useAuthStore = defineStore('auth', () => {
     }
     try {
       loginLoading.value = true;
-      const resp = await verifyMfaMutation.execute({
-        operationId: opId,
-        totpCode: totpCode,
-      } as any);
+      const code = totpCode.trim();
+      const request = /^\d{6}$/.test(code)
+        ? { operationId: opId, totpCode: code }
+        : { operationId: opId, backupCode: code };
+      const resp = await verifyMfaMutation.execute(request as any);
       accessStore.mfaOperationId = null;
       userInfo = await applySuccessfulLogin(resp as any, onSuccess);
     } catch (error) {

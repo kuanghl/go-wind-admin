@@ -85,7 +85,13 @@ async function bootstrap(namespace: string) {
   // 编排内部会调 gateway.refresh，注入编排会形成循环调用。
   setAuthGateway({
     login: (params) => authLogin(params as any),
-    verifyMfa: (params) => verifyMfaMutation.execute(params as any),
+    verifyMfa: (params) => {
+      const code = String((params as any)?.totpCode ?? "").trim();
+      const request = /^\d{6}$/.test(code)
+        ? { operationId: (params as any).operationId, totpCode: code }
+        : { operationId: (params as any).operationId, backupCode: code };
+      return verifyMfaMutation.execute(request as any);
+    },
     ssoLogin: (params) => apiClient.authenticationService.SsoLogin(params),
     logout: () => authLogout(),
     refresh: () => refreshTokenService(),

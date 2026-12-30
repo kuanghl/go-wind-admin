@@ -56,6 +56,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
 	"go-wind-admin/app/admin/service/internal/data/ent/user"
 	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
+	"go-wind-admin/app/admin/service/internal/data/ent/usermfabackupcode"
 	"go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
@@ -247,23 +248,44 @@ func (r *TenantUsageRepo) CleanupTenantData(ctx context.Context, tenantId int64)
 	// TestTenantCleanupCoversAllTenantTables 对照 ent 包清单守卫。
 	// 注意：Tx 层的 Delete.Exec 返回 (int, error)，需丢弃 int 仅返回 error。
 	deleteFns := []func() error{
-		func() error { _, e := tx.AccessKey.Delete().Where(accesskey.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
-		func() error { _, e := tx.AiAgentApp.Delete().Where(aiagentapp.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
-		func() error { _, e := tx.AiAgentRun.Delete().Where(aiagentrun.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
+		func() error {
+			_, e := tx.AccessKey.Delete().Where(accesskey.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.AiAgentApp.Delete().Where(aiagentapp.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.AiAgentRun.Delete().Where(aiagentrun.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
 		func() error { _, e := tx.AiChunk.Delete().Where(aichunk.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
-		func() error { _, e := tx.AiConversation.Delete().Where(aiconversation.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
+		func() error {
+			_, e := tx.AiConversation.Delete().Where(aiconversation.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
 		func() error { _, e := tx.AiDoc.Delete().Where(aidoc.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
 		func() error {
 			_, e := tx.AiKnowledgeBase.Delete().Where(aiknowledgebase.TenantIDEQ(tenantId)).Exec(sysCtx)
 			return e
 		},
-		func() error { _, e := tx.AiMessage.Delete().Where(aimessage.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
-		func() error { _, e := tx.AiUsageLog.Delete().Where(aiusagelog.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
+		func() error {
+			_, e := tx.AiMessage.Delete().Where(aimessage.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.AiUsageLog.Delete().Where(aiusagelog.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
 		func() error {
 			_, e := tx.ApiAuditLog.Delete().Where(apiauditlog.TenantIDEQ(tenantId)).Exec(sysCtx)
 			return e
 		},
-		func() error { _, e := tx.BiDashboard.Delete().Where(bidashboard.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
+		func() error {
+			_, e := tx.BiDashboard.Delete().Where(bidashboard.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
 		func() error {
 			_, e := tx.BiDashboardRevision.Delete().Where(bidashboardrevision.TenantIDEQ(tenantId)).Exec(sysCtx)
 			return e
@@ -369,6 +391,10 @@ func (r *TenantUsageRepo) CleanupTenantData(ctx context.Context, tenantId int64)
 		func() error { _, e := tx.User.Delete().Where(user.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
 		func() error {
 			_, e := tx.UserCredential.Delete().Where(usercredential.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.UserMfaBackupCode.Delete().Where(usermfabackupcode.TenantIDEQ(tenantId)).Exec(sysCtx)
 			return e
 		},
 		func() error {

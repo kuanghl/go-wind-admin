@@ -8,7 +8,10 @@ import type {
   authenticationservicev1_ConfirmEnrollMethodRequest,
   authenticationservicev1_ConfirmEnrollMethodResponse,
   authenticationservicev1_DisableMFARequest,
+  authenticationservicev1_GenerateBackupCodesRequest,
+  authenticationservicev1_GenerateBackupCodesResponse,
   authenticationservicev1_GetMFAStatusResponse,
+  authenticationservicev1_ListBackupCodesResponse,
   authenticationservicev1_ListEnrolledMethodsResponse,
   authenticationservicev1_LoginResponse,
   authenticationservicev1_StartEnrollMethodRequest,
@@ -45,6 +48,16 @@ export async function confirmEnrollMfa(
 
 export async function disableMfa(request: authenticationservicev1_DisableMFARequest) {
   return apiClient.mfaService.DisableMFA(request);
+}
+
+export async function generateBackupCodes(
+  request: authenticationservicev1_GenerateBackupCodesRequest
+) {
+  return apiClient.mfaService.GenerateBackupCodes(request);
+}
+
+export async function listBackupCodes() {
+  return apiClient.mfaService.ListBackupCodes({});
 }
 
 // ------------------------------
@@ -110,6 +123,29 @@ export function useDisableMfa(
 ) {
   return useMutation({
     mutationFn: (req: authenticationservicev1_DisableMFARequest) => disableMfa(req),
+    ...options,
+  });
+}
+
+export function useListBackupCodes(
+  options?: UseQueryOptions<authenticationservicev1_ListBackupCodesResponse, Error>
+) {
+  return useQuery({
+    queryKey: ["mfa-backup-codes"],
+    queryFn: () => listBackupCodes(),
+    ...options,
+  });
+}
+
+export function useGenerateBackupCodes(
+  options?: UseMutationOptions<
+    authenticationservicev1_GenerateBackupCodesResponse,
+    Error,
+    authenticationservicev1_GenerateBackupCodesRequest
+  >
+) {
+  return useMutation({
+    mutationFn: (req: authenticationservicev1_GenerateBackupCodesRequest) => generateBackupCodes(req),
     ...options,
   });
 }

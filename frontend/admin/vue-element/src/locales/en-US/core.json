@@ -88,7 +88,13 @@
       "captchaCode": {
         "required": "Please enter captcha"
       }
-    }
+    },
+    "mfaTotpMode": "Authenticator code",
+    "mfaBackupMode": "Backup code",
+    "mfaBackupDesc": "Enter a one-time backup recovery code saved when MFA was enabled. Each code can be used only once.",
+    "mfaBackupCodePlaceholder": "e.g. ABCD-EFGH",
+    "mfaBackupCodeRequired": "Please enter a backup code",
+    "mfaBackupCodeFormatError": "A backup code is 8 characters, optionally with a hyphen"
   },
   "notice": {
     "title": "Inbox",

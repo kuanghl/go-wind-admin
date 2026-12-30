@@ -2629,6 +2629,8 @@ func (m *GenerateBackupCodesRequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for TotpCode
+
 	if m.Count != nil {
 		// no validation rules for Count
 	}

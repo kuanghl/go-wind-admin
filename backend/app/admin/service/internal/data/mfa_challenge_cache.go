@@ -20,13 +20,13 @@ const (
 	// MfaChallengeTTL 挑战/注册操作上下文的有效期。
 	MfaChallengeTTL = 5 * time.Minute
 
-	// mfaEnrollCooldown 注册发起冷却（防已登录用户循环 Start 塞 Redis）。
-	mfaEnrollCooldown = 30 * time.Second
-
 	// 登录挑战上下文 key 前缀：mfa:login:<operation_id>
 	mfaLoginChallengeKeyFmt = "mfa:login:%s"
 	// 注册上下文 key 前缀：mfa:enroll：<operation_id>
 	mfaEnrollChallengeKeyFmt = "mfa:enroll:%s"
+	// 每用户当前有效的注册上下文指针：mfa:enroll:active:<tenant_id>:<user_id>
+	// 重复发起会覆盖旧指针并删除旧上下文，保证每个用户最多保留一份注册挑战。
+	mfaEnrollActiveKeyFmt = "mfa:enroll:active:%d:%d"
 )
 
 var ErrMfaChallengeNotFound = errors.New("mfa challenge not found or expired")
@@ -42,9 +42,10 @@ type MfaLoginChallengeContext struct {
 // MfaEnrollChallengeContext 注册上下文。
 // StartEnrollMethod 生成 TOTP secret 后写入；ConfirmEnrollMethod 取出 secret 校验首码。
 type MfaEnrollChallengeContext struct {
-	Secret   string
-	TenantID int64
-	UserID   int64
+	Secret           string
+	BackupCodeHashes []string
+	TenantID         int64
+	UserID           int64
 }
 
 // MfaChallengeCache MFA 操作上下文缓存。
@@ -172,8 +173,6 @@ func (c *MfaChallengeCache) TakeLoginChallengeAtomic(ctx context.Context, opId s
 	return true
 }
 
-// TryAcquireEnrollCooldown 注册频控：同一用户冷却期内只允许发起一次 StartEnroll。
-// 防止已登录用户循环 Start 塞满 Redis（每条 5 分钟 TTL）的低成本 DoS。
 // TryAcquireUsedTotpCode 同码重放防线（P3 加固）：记录 (uid, code) 组合，
 // 90 秒内（TOTP ±skew 窗口）重复出现即拒绝。Redis 异常放行（防御性优化，
 // 不阻断正常登录；主防线是挑战一次性消耗）。
@@ -187,33 +186,42 @@ func (c *MfaChallengeCache) TryAcquireUsedTotpCode(ctx context.Context, userID i
 	return ok
 }
 
-func (c *MfaChallengeCache) TryAcquireEnrollCooldown(ctx context.Context, tenantID, userID int64) bool {
-	key := fmt.Sprintf("mfa:enrollcd:%d:%d", tenantID, userID)
-	ok, err := c.rdb.SetNX(ctx, key, 1, mfaEnrollCooldown).Result()
-	if err != nil {
-		// Redis 异常放行（频控是防御性优化，不阻断正常注册）
-		c.log.Errorf(ctx, "acquire enroll cooldown failed: %s", err.Error())
-		return true
-	}
-	return ok
-}
-
 // SetEnrollChallenge 写入注册上下文，返回 operation_id。
-func (c *MfaChallengeCache) SetEnrollChallenge(ctx context.Context, secret string, tenantID, userID int64) (string, error) {
+// 同一用户重复发起时覆盖旧的 active 指针并删除旧注册上下文（旧二维码立即失效），
+// 因此无需时间冷却也不会让 Redis 堆积；退出/失败后用户可立即重新发起。
+func (c *MfaChallengeCache) SetEnrollChallenge(ctx context.Context, secret string, backupCodeHashes []string, tenantID, userID int64) (string, error) {
 	opId := newOperationID()
 	envelope := MfaEnrollChallengeContext{
-		Secret:   secret,
-		TenantID: tenantID,
-		UserID:   userID,
+		Secret:           secret,
+		BackupCodeHashes: backupCodeHashes,
+		TenantID:         tenantID,
+		UserID:           userID,
 	}
 	raw, err := json.Marshal(envelope)
 	if err != nil {
 		return "", fmt.Errorf("marshal enroll challenge envelope failed: %w", err)
 	}
-	key := fmt.Sprintf(mfaEnrollChallengeKeyFmt, opId)
-	if err := c.rdb.Set(ctx, key, raw, MfaChallengeTTL).Err(); err != nil {
+
+	challengeKey := fmt.Sprintf(mfaEnrollChallengeKeyFmt, opId)
+	activeKey := fmt.Sprintf(mfaEnrollActiveKeyFmt, tenantID, userID)
+	if oldOpId, gerr := c.rdb.Get(ctx, activeKey).Result(); gerr == nil {
+		if oldOpId != "" && oldOpId != opId {
+			if derr := c.rdb.Del(ctx, fmt.Sprintf(mfaEnrollChallengeKeyFmt, oldOpId)).Err(); derr != nil {
+				c.log.Errorf(ctx, "delete previous enroll challenge failed: %s", derr.Error())
+			}
+		}
+	} else if !errors.Is(gerr, redis.Nil) {
+		c.log.Errorf(ctx, "read active enroll challenge failed: %s", gerr.Error())
+	}
+
+	if err := c.rdb.Set(ctx, challengeKey, raw, MfaChallengeTTL).Err(); err != nil {
 		c.log.Errorf(ctx, "set enroll challenge failed: %s", err.Error())
 		return "", fmt.Errorf("set enroll challenge failed")
+	}
+	if err := c.rdb.Set(ctx, activeKey, opId, MfaChallengeTTL).Err(); err != nil {
+		_ = c.rdb.Del(ctx, challengeKey)
+		c.log.Errorf(ctx, "set active enroll challenge failed: %s", err.Error())
+		return "", fmt.Errorf("set active enroll challenge failed")
 	}
 	return opId, nil
 }

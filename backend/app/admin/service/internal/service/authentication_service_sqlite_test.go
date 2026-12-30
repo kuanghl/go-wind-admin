@@ -33,6 +33,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -441,6 +442,19 @@ func TestAuthSvcSqlite_LoginCaptchaGate(t *testing.T) {
 	resp, err = e.svc.Login(headerCtx(base, wrong), req)
 	require.Error(t, err)
 	require.True(t, adminV1.IsCaptchaInvalid(err))
+	require.Nil(t, resp)
+
+	// 小写/夹带空白的正确验证码：同样放行（登录头校验与 VerifyCaptcha 共用大小写归一化）。
+	lowerID, _, _, gerr := e.captchaClient.Generate()
+	require.NoError(t, gerr)
+	require.NoError(t, e.captchaClient.Save(base, lowerID, "RIGHTANSWER"))
+	lower := http.Header{}
+	lower.Set("X-Captcha-Id", lowerID)
+	lower.Set("X-Captcha-Value", "right ANSWER")
+	resp, err = e.svc.Login(headerCtx(base, lower), req)
+	require.Error(t, err)
+	require.True(t, authenticationV1.IsInvalidPassword(err),
+		"小写且夹带空白的正确验证码应通过登录闸门并推进到凭证校验")
 	require.Nil(t, resp)
 
 	// 正确验证码：闸门放行，流程推进到凭证校验（凭证未播种 → 归一化的 INVALID_PASSWORD）。
@@ -1032,14 +1046,16 @@ func TestAuthSvcSqlite_GenerateAndVerifyCaptcha(t *testing.T) {
 	answer, getErr := e.mr.Get(authSvcTestKeyPrefix + ":" + genResp.GetCaptchaId())
 	require.NoError(t, getErr, "验证码答案应已落 Redis")
 
+	// 用户输入小写（以及夹杂空白）也应通过：验证码校验大小写不敏感。
+	lowerInput := strings.ToLower(answer)
 	okResp, err := e.svc.VerifyCaptcha(base, &authenticationV1.VerifyCaptchaRequest{
 		CaptchaId: genResp.GetCaptchaId(),
-		UserInput: answer,
+		UserInput: lowerInput,
 	})
 	require.NoError(t, err)
-	require.True(t, okResp.GetValid(), "正确答案应通过校验")
+	require.True(t, okResp.GetValid(), "小写正确答案应通过校验（大小写不敏感）")
 
-	// verify-and-delete：消费后同答案再次校验为假。
+	// verify-and-delete：消费后再次校验为假。
 	again, err := e.svc.VerifyCaptcha(base, &authenticationV1.VerifyCaptchaRequest{
 		CaptchaId: genResp.GetCaptchaId(),
 		UserInput: answer,
@@ -1047,11 +1063,24 @@ func TestAuthSvcSqlite_GenerateAndVerifyCaptcha(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, again.GetValid(), "已消费的验证码应失效")
 
-	// 错误答案。
+	// 夹带空白的大小写混合输入也应通过。
 	genResp2, err := e.svc.GenerateCaptcha(base, &emptypb.Empty{})
 	require.NoError(t, err)
-	wrong, err := e.svc.VerifyCaptcha(base, &authenticationV1.VerifyCaptchaRequest{
+	answer2, getErr := e.mr.Get(authSvcTestKeyPrefix + ":" + genResp2.GetCaptchaId())
+	require.NoError(t, getErr)
+	spaced := strings.ToLower(answer2[:3] + " " + answer2[3:])
+	spacedResp, err := e.svc.VerifyCaptcha(base, &authenticationV1.VerifyCaptchaRequest{
 		CaptchaId: genResp2.GetCaptchaId(),
+		UserInput: spaced,
+	})
+	require.NoError(t, err)
+	require.True(t, spacedResp.GetValid(), "忽略空白且大小写不敏感的正确答案应通过校验")
+
+	// 错误答案。
+	genResp3, err := e.svc.GenerateCaptcha(base, &emptypb.Empty{})
+	require.NoError(t, err)
+	wrong, err := e.svc.VerifyCaptcha(base, &authenticationV1.VerifyCaptchaRequest{
+		CaptchaId: genResp3.GetCaptchaId(),
 		UserInput: "WRONG01",
 	})
 	require.NoError(t, err)

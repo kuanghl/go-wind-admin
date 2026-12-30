@@ -708,6 +708,19 @@ func fillAdminFlags(tokenPayload *authenticationV1.UserTokenPayload, roleCodes [
 	}
 }
 
+// normalizeCaptchaInput 统一验证码输入格式：字符串验证码去空白并转大写。
+// 后端存储的答案是字符源原样（大写字母+数字），而 go-utils/captcha.Verify 内部
+// 是精确字符串比较（区分大小写）；用户手输小写或夹带空格时必须在这里归一，
+// 否则正确验证码也会被判错。非字符串驱动保持原样（避免破坏点击/旋转结构化答案）。
+func (s *AuthenticationService) normalizeCaptchaInput(input string) string {
+	if s.captchaClient != nil {
+		if cfg := s.captchaClient.GetConfig(); cfg != nil && cfg.DriverType != captcha.DriverString {
+			return strings.TrimSpace(input)
+		}
+	}
+	return strings.ToUpper(strings.Join(strings.Fields(input), ""))
+}
+
 // verifyLoginCaptcha 渐进式校验登录请求携带的验证码。
 // 验证码 id/value 通过 HTTP Header（X-Captcha-Id / X-Captcha-Value）传递。
 // 仅当同一 ip+用户名的登录失败计数达到 captchaRequiredThreshold 时强制——
@@ -733,7 +746,7 @@ func (s *AuthenticationService) verifyLoginCaptcha(ctx context.Context, clientIP
 		return adminV1.ErrorCaptchaRequired("captcha required")
 	}
 	captchaID := strings.TrimSpace(header.Get(headerCaptchaID))
-	captchaValue := strings.TrimSpace(header.Get(headerCaptchaValue))
+	captchaValue := s.normalizeCaptchaInput(header.Get(headerCaptchaValue))
 	if captchaID == "" || captchaValue == "" {
 		return adminV1.ErrorCaptchaRequired("captcha required")
 	}
@@ -909,6 +922,8 @@ func (s *AuthenticationService) GenerateCaptcha(ctx context.Context, _ *emptypb.
 	}
 
 	// Generate() 只生成验证码但不落盘，必须手动 Save 到 Redis，否则 Verify 时查不到。
+	// 落库前与校验输入走同一归一化，保证大小写/空白处理对称。
+	answer = s.normalizeCaptchaInput(answer)
 	if err = s.captchaClient.Save(ctx, captchaId, answer); err != nil {
 		s.log.Errorf(ctx, "save captcha failed: %s", err.Error())
 		return nil, authenticationV1.ErrorInternalServerError("save captcha failed")
@@ -921,7 +936,11 @@ func (s *AuthenticationService) GenerateCaptcha(ctx context.Context, _ *emptypb.
 }
 
 func (s *AuthenticationService) VerifyCaptcha(ctx context.Context, req *authenticationV1.VerifyCaptchaRequest) (*authenticationV1.VerifyCaptchaResponse, error) {
-	ok, err := s.captchaClient.Verify(ctx, req.GetCaptchaId(), req.GetUserInput())
+	ok, err := s.captchaClient.Verify(
+		ctx,
+		strings.TrimSpace(req.GetCaptchaId()),
+		s.normalizeCaptchaInput(req.GetUserInput()),
+	)
 	if err != nil {
 		s.log.Errorf(ctx, "verify captcha failed: %s", err.Error())
 		return nil, authenticationV1.ErrorInternalServerError("verify captcha failed")

@@ -198,6 +198,9 @@ type User func(*sql.Selector)
 // UserCredential is the predicate function for usercredential builders.
 type UserCredential func(*sql.Selector)
 
+// UserMfaBackupCode is the predicate function for usermfabackupcode builders.
+type UserMfaBackupCode func(*sql.Selector)
+
 // UserMfaFactor is the predicate function for usermfafactor builders.
 type UserMfaFactor func(*sql.Selector)
 

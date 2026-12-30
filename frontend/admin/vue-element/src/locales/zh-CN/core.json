@@ -88,7 +88,13 @@
       "captchaCode": {
         "required": "请输入验证码"
       }
-    }
+    },
+    "mfaTotpMode": "验证器动态码",
+    "mfaBackupMode": "备用恢复码",
+    "mfaBackupDesc": "请输入绑定 MFA 时保存的一次性备用恢复码，输入后将立即失效。",
+    "mfaBackupCodePlaceholder": "例如 ABCD-EFGH",
+    "mfaBackupCodeRequired": "请输入备用恢复码",
+    "mfaBackupCodeFormatError": "备用恢复码应为 8 位字符，可包含连字符"
   },
   "notice": {
     "title": "收件箱",

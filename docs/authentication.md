@@ -17,7 +17,7 @@
   ├─ AuthenticationScheme（authn）+ Authorizer（authz）引擎配置：configs/auth.yaml（authn.jwt / authz.type）
   ├─ internal/data/authenticator.go —— 令牌签发/验签/吊销/轮换/缓存（engine 适配层）
   ├─ internal/service/authentication_service.go —— 登录/刷新/验证码/找回
-  ├─ internal/service/mfa_service.go —— TOTP 绑定与登录挑战
+  ├─ internal/service/mfa_service.go —— TOTP 绑定、备用恢复码与登录挑战
   ├─ internal/service/access_key_service.go —— AK/SK 机器令牌交换
   ├─ internal/data/login_rate_limiter.go —— Redis 双维度失败计数限流
   ├─ internal/data/login_policy_checker.go —— 登录策略匹配（纯函数+单测）
@@ -162,19 +162,32 @@ SameSite=Lax 按站点判断——localhost 不同端口同站，dev 直连后�
 - 401 拦截：`refreshTokenQueue` 单飞（并发 401 只发一次刷新），成功后重放队列、失败清队列走重登；
   刷新请求自身的 401 不再触发刷新（防死循环）。
 
-## 5. MFA（TOTP）
+## 5. MFA（TOTP + 一次性备用恢复码）
 
-- 绑定面（`mfa_service.go`）：StartEnrollMethod 产出 otpauth 密钥/二维码 → ConfirmEnrollMethod
-  验码落 `sys_user_mfa_factors`（secret 加密存储）；ListEnrolledMethods / GetMFAStatus；
+MFA 为**建议启用但不强制**的可选第二因子：用户可在个人中心自行绑定/解绑，未绑定用户正常登录不受影响。
+个人 MFA 归属按用户真实租户解析（不受平台管理员代租户 `X-Tenant-Id` 视角影响，否则退出代租户/重新登录后
+状态与登录闸门都会失配）；TOTP 认证器账户名使用用户名（缺失时退回 `uid:<id>`）。
+
+- 绑定面（`mfa_service.go`）：StartEnrollMethod 产出 otpauth 密钥/二维码，并同时生成 8 个
+  `XXXX-XXXX` 一次性备用恢复码（明文仅本次响应返回，哈希暂存注册挑战上下文）→
+  ConfirmEnrollMethod 验首码后在同一事务中落 `sys_user_mfa_factors`（secret 加密存储）与
+  `sys_user_mfa_backup_codes`（仅保存 bcrypt 哈希，服务端不保存明文）；
+  ListEnrolledMethods / GetMFAStatus / ListBackupCodes（剩余数量与生成时间，不返回明文）；
+  GenerateBackupCodes 需当前有效 TOTP 码 step-up（拒绝同码重放），整体替换旧备用码并返回新明文一次；
   DisableMFA：不传 user_id 自解绑；传 user_id 指定他人**仅平台管理员**（救援重置，告警留痕）；
-  RevokeMFADevice 单设备解绑；
-- 登录挑战（VerifyMFAChallenge，白名单端点）：`operation_id` 单次有效挑战缓存
-  （Peek 可重试、`RecordLoginFailure` 计错、超限作废；`TakeLoginChallengeAtomic` 原子消耗
-  **防双花**——并发同 opId 仅一人得 token）；TOTP 校验 ±1 窗口/30s/6 位/SHA1；
-  错码计入登录限流（IP+用户名）；通过后清零限流计数、记 last_login、签发**常规令牌对**；
-  审计贯通：本端点请求体无 username，经 `X-Audit-Username` 响应头回传挑战上下文用户名给
-  登录审计中间件兜底（非 ASCII 过滤）；
-- 中间件探测 `HasEnabledTotp` **fail-closed**（查询失败拒登，不降级单因子）。
+  RevokeMFADevice 单设备解绑；因子删除事务级联清理关联备用码；
+  发起绑定不设置时间冷却：同一用户重复发起会覆盖并作废上一份注册挑战（旧二维码立即失效，
+  Redis 每个用户最多保留一份有效注册上下文）；只有已启用因子状态阻挡再次绑定，未确认退出/失败后
+  可立即重新发起，绑定成功后解绑也可立即重绑；
+- 登录挑战（VerifyMFAChallenge，白名单端点）：支持 `totp_code`（验证器动态码）或
+  `backup_code`（备用恢复码；归一化大小写/空格/连字符后校验，消费后立即失效）二选一；
+  `operation_id` 单次有效挑战缓存（Peek 可重试、`RecordLoginFailure` 计错、超限作废；
+  `TakeLoginChallengeAtomic` 原子消耗**防双花**——并发同 opId 仅一人得 token）；TOTP 校验
+  ±1 窗口/30s/6 位/SHA1；错码计入登录限流（IP+用户名）；通过后清零限流计数、记 last_login、
+  签发**常规令牌对**；审计贯通：本端点请求体无 username，经 `X-Audit-Username` 响应头回传
+  挑战上下文用户名给登录审计中间件兜底（非 ASCII 过滤）；
+- 中间件探测 `HasEnabledTotp` **fail-closed**（查询失败拒登，不降级单因子）；
+- 租户数据清理（`TenantUsageRepo.CleanupTenantData`）同步清理 `UserMfaBackupCode`，与因子表一致。
 
 ## 6. 机器令牌（AK/SK 交换）
 
@@ -252,7 +265,7 @@ SameSite=Lax 按站点判断——localhost 不同端口同站，dev 直连后�
 | Login | 全链闸门（第 2 章） |
 | GenerateCaptcha / VerifyCaptcha | 单次有效、无敏感返回 |
 | RefreshToken | refresh 自描述 JWT 独立鉴权 + 原子轮换 + 缓存吊销核对 |
-| MfaService.VerifyMFAChallenge | operation_id 单次有效原子消耗 + 错码限流 + 审计贯通 |
+| MfaService.VerifyMFAChallenge | operation_id 单次有效原子消耗 + TOTP/备用码二选一 + 错码限流 + 审计贯通 |
 | ForgotPassword / ResetPasswordByCode | vcode 单次 10min + 防枚举 + 重置后全吊销 |
 | AccessKeyService.IssueToken | AK/SK 恒定时间比对 + 限流 + 机器 token 最小面 |
 

@@ -75,6 +75,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
 	"go-wind-admin/app/admin/service/internal/data/ent/user"
 	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
+	"go-wind-admin/app/admin/service/internal/data/ent/usermfabackupcode"
 	"go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
@@ -225,6 +226,8 @@ type Client struct {
 	User *UserClient
 	// UserCredential is the client for interacting with the UserCredential builders.
 	UserCredential *UserCredentialClient
+	// UserMfaBackupCode is the client for interacting with the UserMfaBackupCode builders.
+	UserMfaBackupCode *UserMfaBackupCodeClient
 	// UserMfaFactor is the client for interacting with the UserMfaFactor builders.
 	UserMfaFactor *UserMfaFactorClient
 	// UserOrgUnit is the client for interacting with the UserOrgUnit builders.
@@ -320,6 +323,7 @@ func (c *Client) init() {
 	c.Tenant = NewTenantClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserCredential = NewUserCredentialClient(c.config)
+	c.UserMfaBackupCode = NewUserMfaBackupCodeClient(c.config)
 	c.UserMfaFactor = NewUserMfaFactorClient(c.config)
 	c.UserOrgUnit = NewUserOrgUnitClient(c.config)
 	c.UserPosition = NewUserPositionClient(c.config)
@@ -486,6 +490,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Tenant:                   NewTenantClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
+		UserMfaBackupCode:        NewUserMfaBackupCodeClient(cfg),
 		UserMfaFactor:            NewUserMfaFactorClient(cfg),
 		UserOrgUnit:              NewUserOrgUnitClient(cfg),
 		UserPosition:             NewUserPositionClient(cfg),
@@ -579,6 +584,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Tenant:                   NewTenantClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
+		UserMfaBackupCode:        NewUserMfaBackupCodeClient(cfg),
 		UserMfaFactor:            NewUserMfaFactorClient(cfg),
 		UserOrgUnit:              NewUserOrgUnitClient(cfg),
 		UserPosition:             NewUserPositionClient(cfg),
@@ -632,9 +638,9 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
 		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
-		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
-		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
-		c.WorkflowTask, c.WorkflowToken,
+		c.UserCredential, c.UserMfaBackupCode, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole, c.WorkflowDefinition, c.WorkflowDelegation,
+		c.WorkflowInstance, c.WorkflowLog, c.WorkflowTask, c.WorkflowToken,
 	} {
 		n.Use(hooks...)
 	}
@@ -658,9 +664,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
 		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
-		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
-		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
-		c.WorkflowTask, c.WorkflowToken,
+		c.UserCredential, c.UserMfaBackupCode, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole, c.WorkflowDefinition, c.WorkflowDelegation,
+		c.WorkflowInstance, c.WorkflowLog, c.WorkflowTask, c.WorkflowToken,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -797,6 +803,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.User.mutate(ctx, m)
 	case *UserCredentialMutation:
 		return c.UserCredential.mutate(ctx, m)
+	case *UserMfaBackupCodeMutation:
+		return c.UserMfaBackupCode.mutate(ctx, m)
 	case *UserMfaFactorMutation:
 		return c.UserMfaFactor.mutate(ctx, m)
 	case *UserOrgUnitMutation:
@@ -9793,6 +9801,140 @@ func (c *UserCredentialClient) mutate(ctx context.Context, m *UserCredentialMuta
 	}
 }
 
+// UserMfaBackupCodeClient is a client for the UserMfaBackupCode schema.
+type UserMfaBackupCodeClient struct {
+	config
+}
+
+// NewUserMfaBackupCodeClient returns a client for the UserMfaBackupCode from the given config.
+func NewUserMfaBackupCodeClient(c config) *UserMfaBackupCodeClient {
+	return &UserMfaBackupCodeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `usermfabackupcode.Hooks(f(g(h())))`.
+func (c *UserMfaBackupCodeClient) Use(hooks ...Hook) {
+	c.hooks.UserMfaBackupCode = append(c.hooks.UserMfaBackupCode, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `usermfabackupcode.Intercept(f(g(h())))`.
+func (c *UserMfaBackupCodeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserMfaBackupCode = append(c.inters.UserMfaBackupCode, interceptors...)
+}
+
+// Create returns a builder for creating a UserMfaBackupCode entity.
+func (c *UserMfaBackupCodeClient) Create() *UserMfaBackupCodeCreate {
+	mutation := newUserMfaBackupCodeMutation(c.config, OpCreate)
+	return &UserMfaBackupCodeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserMfaBackupCode entities.
+func (c *UserMfaBackupCodeClient) CreateBulk(builders ...*UserMfaBackupCodeCreate) *UserMfaBackupCodeCreateBulk {
+	return &UserMfaBackupCodeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserMfaBackupCodeClient) MapCreateBulk(slice any, setFunc func(*UserMfaBackupCodeCreate, int)) *UserMfaBackupCodeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserMfaBackupCodeCreateBulk{err: fmt.Errorf("calling to UserMfaBackupCodeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserMfaBackupCodeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserMfaBackupCodeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserMfaBackupCode.
+func (c *UserMfaBackupCodeClient) Update() *UserMfaBackupCodeUpdate {
+	mutation := newUserMfaBackupCodeMutation(c.config, OpUpdate)
+	return &UserMfaBackupCodeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserMfaBackupCodeClient) UpdateOne(_m *UserMfaBackupCode) *UserMfaBackupCodeUpdateOne {
+	mutation := newUserMfaBackupCodeMutation(c.config, OpUpdateOne, withUserMfaBackupCode(_m))
+	return &UserMfaBackupCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserMfaBackupCodeClient) UpdateOneID(id int64) *UserMfaBackupCodeUpdateOne {
+	mutation := newUserMfaBackupCodeMutation(c.config, OpUpdateOne, withUserMfaBackupCodeID(id))
+	return &UserMfaBackupCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserMfaBackupCode.
+func (c *UserMfaBackupCodeClient) Delete() *UserMfaBackupCodeDelete {
+	mutation := newUserMfaBackupCodeMutation(c.config, OpDelete)
+	return &UserMfaBackupCodeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserMfaBackupCodeClient) DeleteOne(_m *UserMfaBackupCode) *UserMfaBackupCodeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserMfaBackupCodeClient) DeleteOneID(id int64) *UserMfaBackupCodeDeleteOne {
+	builder := c.Delete().Where(usermfabackupcode.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserMfaBackupCodeDeleteOne{builder}
+}
+
+// Query returns a query builder for UserMfaBackupCode.
+func (c *UserMfaBackupCodeClient) Query() *UserMfaBackupCodeQuery {
+	return &UserMfaBackupCodeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserMfaBackupCode},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserMfaBackupCode entity by its id.
+func (c *UserMfaBackupCodeClient) Get(ctx context.Context, id int64) (*UserMfaBackupCode, error) {
+	return c.Query().Where(usermfabackupcode.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserMfaBackupCodeClient) GetX(ctx context.Context, id int64) *UserMfaBackupCode {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UserMfaBackupCodeClient) Hooks() []Hook {
+	hooks := c.hooks.UserMfaBackupCode
+	return append(hooks[:len(hooks):len(hooks)], usermfabackupcode.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserMfaBackupCodeClient) Interceptors() []Interceptor {
+	return c.inters.UserMfaBackupCode
+}
+
+func (c *UserMfaBackupCodeClient) mutate(ctx context.Context, m *UserMfaBackupCodeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserMfaBackupCodeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserMfaBackupCodeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserMfaBackupCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserMfaBackupCodeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserMfaBackupCode mutation op: %q", m.Op())
+	}
+}
+
 // UserMfaFactorClient is a client for the UserMfaFactor schema.
 type UserMfaFactorClient struct {
 	config
@@ -11275,9 +11417,9 @@ type (
 		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
 		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
 		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
-		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
-		WorkflowLog, WorkflowTask, WorkflowToken []ent.Hook
+		Tenant, User, UserCredential, UserMfaBackupCode, UserMfaFactor, UserOrgUnit,
+		UserPosition, UserRole, WorkflowDefinition, WorkflowDelegation,
+		WorkflowInstance, WorkflowLog, WorkflowTask, WorkflowToken []ent.Hook
 	}
 	inters struct {
 		AccessKey, AiAgentApp, AiAgentRevision, AiAgentRun, AiChunk, AiConversation,
@@ -11292,8 +11434,8 @@ type (
 		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
 		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
 		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
-		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
-		WorkflowLog, WorkflowTask, WorkflowToken []ent.Interceptor
+		Tenant, User, UserCredential, UserMfaBackupCode, UserMfaFactor, UserOrgUnit,
+		UserPosition, UserRole, WorkflowDefinition, WorkflowDelegation,
+		WorkflowInstance, WorkflowLog, WorkflowTask, WorkflowToken []ent.Interceptor
 	}
 )

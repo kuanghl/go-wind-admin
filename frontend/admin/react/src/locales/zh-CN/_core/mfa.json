@@ -1,0 +1,9 @@
+{
+  "totpMode": "验证器动态码",
+  "backupMode": "备用恢复码",
+  "backupDesc": "请输入绑定 MFA 时保存的一次性备用恢复码，输入后将立即失效。",
+  "backupCodeLabel": "备用恢复码",
+  "backupCodePlaceholder": "例如 ABCD-EFGH",
+  "backupCodeRequired": "请输入备用恢复码",
+  "backupCodeFormatError": "备用恢复码应为 8 位字符，可包含连字符"
+}

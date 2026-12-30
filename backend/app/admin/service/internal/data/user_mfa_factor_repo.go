@@ -9,6 +9,7 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	"go-wind-admin/app/admin/service/internal/data/ent"
+	"go-wind-admin/app/admin/service/internal/data/ent/usermfabackupcode"
 	"go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
 
 	entCrud "github.com/tx7do/go-crud/entgo"
@@ -164,10 +165,79 @@ func (r *UserMfaFactorRepo) CreateTotpFactor(ctx context.Context, tenantID, user
 	return created.ID, nil
 }
 
+// CreateTotpFactorWithBackupCodes 在同一事务内创建 ENABLED TOTP 因子并写入备用码哈希。
+func (r *UserMfaFactorRepo) CreateTotpFactorWithBackupCodes(
+	ctx context.Context,
+	tenantID, userID int64,
+	plainSecret, displayName string,
+	backupCodeHashes []string,
+	generatedAt time.Time,
+) (int64, error) {
+	encSecret, err := crypto.EncryptIfNeeded(plainSecret)
+	if err != nil {
+		r.log.Errorf(ctx, "encrypt mfa secret failed: %s", err.Error())
+		return 0, fmt.Errorf("encrypt mfa secret failed")
+	}
+	tx, err := r.entClient.Client().Tx(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "begin create mfa factor tx failed: %s", err.Error())
+		return 0, fmt.Errorf("create mfa factor failed")
+	}
+	created, err := tx.UserMfaFactor.Create().
+		SetTenantID(tenantID).
+		SetUserID(userID).
+		SetMethod(usermfafactor.MethodTotp).
+		SetSecretHash(encSecret).
+		SetDisplayName(displayName).
+		SetStatus(usermfafactor.StatusEnabled).
+		Save(ctx)
+	if err != nil {
+		_ = tx.Rollback()
+		r.log.Errorf(ctx, "create mfa factor failed: %s", err.Error())
+		return 0, fmt.Errorf("create mfa factor failed")
+	}
+	if _, err = tx.UserMfaBackupCode.Delete().
+		Where(
+			usermfabackupcode.TenantIDEQ(tenantID),
+			usermfabackupcode.UserIDEQ(userID),
+		).
+		Exec(ctx); err != nil {
+		_ = tx.Rollback()
+		r.log.Errorf(ctx, "delete stale backup codes failed: %s", err.Error())
+		return 0, fmt.Errorf("create mfa factor failed")
+	}
+	for _, hash := range backupCodeHashes {
+		if hash == "" {
+			continue
+		}
+		if _, err = tx.UserMfaBackupCode.Create().
+			SetTenantID(tenantID).
+			SetUserID(userID).
+			SetFactorID(created.ID).
+			SetCodeHash(hash).
+			SetCreatedAt(generatedAt).
+			Save(ctx); err != nil {
+			_ = tx.Rollback()
+			r.log.Errorf(ctx, "create mfa backup code failed: %s", err.Error())
+			return 0, fmt.Errorf("create mfa factor failed")
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		r.log.Errorf(ctx, "commit create mfa factor tx failed: %s", err.Error())
+		return 0, fmt.Errorf("create mfa factor failed")
+	}
+	return created.ID, nil
+}
+
 // DeleteForUser 按 factorID 删除因子，强制校验 (tenantID, userID) 归属，防越权删他人因子。
 // 返回是否确实删除了一行。
 func (r *UserMfaFactorRepo) DeleteForUser(ctx context.Context, tenantID, userID, factorID int64) (bool, error) {
-	n, err := r.entClient.Client().UserMfaFactor.Delete().
+	tx, err := r.entClient.Client().Tx(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "begin delete mfa factor tx failed: %s", err.Error())
+		return false, fmt.Errorf("delete mfa factor failed")
+	}
+	n, err := tx.UserMfaFactor.Delete().
 		Where(
 			usermfafactor.IDEQ(factorID),
 			usermfafactor.TenantIDEQ(tenantID),
@@ -175,7 +245,25 @@ func (r *UserMfaFactorRepo) DeleteForUser(ctx context.Context, tenantID, userID,
 		).
 		Exec(ctx)
 	if err != nil {
+		_ = tx.Rollback()
 		r.log.Errorf(ctx, "delete mfa factor failed: %s", err.Error())
+		return false, fmt.Errorf("delete mfa factor failed")
+	}
+	if n > 0 {
+		if _, err = tx.UserMfaBackupCode.Delete().
+			Where(
+				usermfabackupcode.TenantIDEQ(tenantID),
+				usermfabackupcode.UserIDEQ(userID),
+				usermfabackupcode.FactorIDEQ(factorID),
+			).
+			Exec(ctx); err != nil {
+			_ = tx.Rollback()
+			r.log.Errorf(ctx, "delete mfa backup codes failed: %s", err.Error())
+			return false, fmt.Errorf("delete mfa factor failed")
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		r.log.Errorf(ctx, "commit delete mfa factor tx failed: %s", err.Error())
 		return false, fmt.Errorf("delete mfa factor failed")
 	}
 	return n > 0, nil
@@ -184,7 +272,12 @@ func (r *UserMfaFactorRepo) DeleteForUser(ctx context.Context, tenantID, userID,
 // DeleteAllByUserMethod 清空某用户指定方法的全部因子（管理端救援重置用）。
 // 返回删除行数。
 func (r *UserMfaFactorRepo) DeleteAllByUserMethod(ctx context.Context, tenantID, userID int64, method usermfafactor.Method) (int, error) {
-	n, err := r.entClient.Client().UserMfaFactor.Delete().
+	tx, err := r.entClient.Client().Tx(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "begin delete mfa factors tx failed: %s", err.Error())
+		return 0, fmt.Errorf("delete mfa factors failed")
+	}
+	n, err := tx.UserMfaFactor.Delete().
 		Where(
 			usermfafactor.TenantIDEQ(tenantID),
 			usermfafactor.UserIDEQ(userID),
@@ -192,7 +285,24 @@ func (r *UserMfaFactorRepo) DeleteAllByUserMethod(ctx context.Context, tenantID,
 		).
 		Exec(ctx)
 	if err != nil {
+		_ = tx.Rollback()
 		r.log.Errorf(ctx, "delete mfa factors by method failed: %s", err.Error())
+		return 0, fmt.Errorf("delete mfa factors failed")
+	}
+	if method == usermfafactor.MethodTotp {
+		if _, err = tx.UserMfaBackupCode.Delete().
+			Where(
+				usermfabackupcode.TenantIDEQ(tenantID),
+				usermfabackupcode.UserIDEQ(userID),
+			).
+			Exec(ctx); err != nil {
+			_ = tx.Rollback()
+			r.log.Errorf(ctx, "delete mfa backup codes by user failed: %s", err.Error())
+			return 0, fmt.Errorf("delete mfa factors failed")
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		r.log.Errorf(ctx, "commit delete mfa factors tx failed: %s", err.Error())
 		return 0, fmt.Errorf("delete mfa factors failed")
 	}
 	return n, nil

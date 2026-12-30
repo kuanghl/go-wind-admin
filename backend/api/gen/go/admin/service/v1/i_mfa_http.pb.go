@@ -23,7 +23,9 @@ const _ = http.SupportPackageIsVersion1
 
 const OperationMfaServiceConfirmEnrollMethod = "/admin.service.v1.MfaService/ConfirmEnrollMethod"
 const OperationMfaServiceDisableMFA = "/admin.service.v1.MfaService/DisableMFA"
+const OperationMfaServiceGenerateBackupCodes = "/admin.service.v1.MfaService/GenerateBackupCodes"
 const OperationMfaServiceGetMFAStatus = "/admin.service.v1.MfaService/GetMFAStatus"
+const OperationMfaServiceListBackupCodes = "/admin.service.v1.MfaService/ListBackupCodes"
 const OperationMfaServiceListEnrolledMethods = "/admin.service.v1.MfaService/ListEnrolledMethods"
 const OperationMfaServiceRevokeMFADevice = "/admin.service.v1.MfaService/RevokeMFADevice"
 const OperationMfaServiceStartEnrollMethod = "/admin.service.v1.MfaService/StartEnrollMethod"
@@ -36,8 +38,12 @@ type MfaServiceHTTPServer interface {
 	// 注意：kratos http 生成器不支持 DELETE 请求体（handler 只 BindQuery），
 	// 而 TS 生成器默认把 message 序列化为 body——为两端一致改用 POST + body。
 	DisableMFA(context.Context, *v1.DisableMFARequest) (*emptypb.Empty, error)
+	// GenerateBackupCodes 生成/刷新一次性备用码（返回明文，仅展示一次；需当前 TOTP 码 step-up）
+	GenerateBackupCodes(context.Context, *v1.GenerateBackupCodesRequest) (*v1.GenerateBackupCodesResponse, error)
 	// GetMFAStatus 查询当前登录用户 MFA 总览
 	GetMFAStatus(context.Context, *v1.GetMFAStatusRequest) (*v1.GetMFAStatusResponse, error)
+	// ListBackupCodes 查询备用码剩余数量与生成时间（不返回明文）
+	ListBackupCodes(context.Context, *v1.ListBackupCodesRequest) (*v1.ListBackupCodesResponse, error)
 	// ListEnrolledMethods 列出已注册的 MFA 凭证
 	ListEnrolledMethods(context.Context, *v1.ListEnrolledMethodsRequest) (*v1.ListEnrolledMethodsResponse, error)
 	// RevokeMFADevice 撤销指定 MFA 凭证（按 id）。
@@ -57,6 +63,8 @@ func RegisterMfaServiceHTTPServer(s *http.Server, srv MfaServiceHTTPServer) {
 	r.GET("/admin/v1/mfa/methods", _MfaService_ListEnrolledMethods0_HTTP_Handler(srv))
 	r.POST("/admin/v1/mfa/enroll/start", _MfaService_StartEnrollMethod0_HTTP_Handler(srv))
 	r.POST("/admin/v1/mfa/enroll/confirm", _MfaService_ConfirmEnrollMethod0_HTTP_Handler(srv))
+	r.POST("/admin/v1/mfa/backup-codes/generate", _MfaService_GenerateBackupCodes0_HTTP_Handler(srv))
+	r.GET("/admin/v1/mfa/backup-codes", _MfaService_ListBackupCodes0_HTTP_Handler(srv))
 	r.POST("/admin/v1/mfa/disable", _MfaService_DisableMFA0_HTTP_Handler(srv))
 	r.DELETE("/admin/v1/mfa/{credential_id}", _MfaService_RevokeMFADevice0_HTTP_Handler(srv))
 	r.POST("/admin/v1/mfa/verify", _MfaService_VerifyMFAChallenge0_HTTP_Handler(srv))
@@ -144,6 +152,47 @@ func _MfaService_ConfirmEnrollMethod0_HTTP_Handler(srv MfaServiceHTTPServer) fun
 	}
 }
 
+func _MfaService_GenerateBackupCodes0_HTTP_Handler(srv MfaServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GenerateBackupCodesRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMfaServiceGenerateBackupCodes)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GenerateBackupCodes(ctx, req.(*v1.GenerateBackupCodesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.GenerateBackupCodesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MfaService_ListBackupCodes0_HTTP_Handler(srv MfaServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListBackupCodesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMfaServiceListBackupCodes)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListBackupCodes(ctx, req.(*v1.ListBackupCodesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.ListBackupCodesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _MfaService_DisableMFA0_HTTP_Handler(srv MfaServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.DisableMFARequest
@@ -217,8 +266,12 @@ type MfaServiceHTTPClient interface {
 	// 注意：kratos http 生成器不支持 DELETE 请求体（handler 只 BindQuery），
 	// 而 TS 生成器默认把 message 序列化为 body——为两端一致改用 POST + body。
 	DisableMFA(ctx context.Context, req *v1.DisableMFARequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// GenerateBackupCodes 生成/刷新一次性备用码（返回明文，仅展示一次；需当前 TOTP 码 step-up）
+	GenerateBackupCodes(ctx context.Context, req *v1.GenerateBackupCodesRequest, opts ...http.CallOption) (rsp *v1.GenerateBackupCodesResponse, err error)
 	// GetMFAStatus 查询当前登录用户 MFA 总览
 	GetMFAStatus(ctx context.Context, req *v1.GetMFAStatusRequest, opts ...http.CallOption) (rsp *v1.GetMFAStatusResponse, err error)
+	// ListBackupCodes 查询备用码剩余数量与生成时间（不返回明文）
+	ListBackupCodes(ctx context.Context, req *v1.ListBackupCodesRequest, opts ...http.CallOption) (rsp *v1.ListBackupCodesResponse, err error)
 	// ListEnrolledMethods 列出已注册的 MFA 凭证
 	ListEnrolledMethods(ctx context.Context, req *v1.ListEnrolledMethodsRequest, opts ...http.CallOption) (rsp *v1.ListEnrolledMethodsResponse, err error)
 	// RevokeMFADevice 撤销指定 MFA 凭证（按 id）。
@@ -270,12 +323,40 @@ func (c *MfaServiceHTTPClientImpl) DisableMFA(ctx context.Context, in *v1.Disabl
 	return &out, nil
 }
 
+// GenerateBackupCodes 生成/刷新一次性备用码（返回明文，仅展示一次；需当前 TOTP 码 step-up）
+func (c *MfaServiceHTTPClientImpl) GenerateBackupCodes(ctx context.Context, in *v1.GenerateBackupCodesRequest, opts ...http.CallOption) (*v1.GenerateBackupCodesResponse, error) {
+	var out v1.GenerateBackupCodesResponse
+	pattern := "/admin/v1/mfa/backup-codes/generate"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationMfaServiceGenerateBackupCodes))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetMFAStatus 查询当前登录用户 MFA 总览
 func (c *MfaServiceHTTPClientImpl) GetMFAStatus(ctx context.Context, in *v1.GetMFAStatusRequest, opts ...http.CallOption) (*v1.GetMFAStatusResponse, error) {
 	var out v1.GetMFAStatusResponse
 	pattern := "/admin/v1/mfa/status"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationMfaServiceGetMFAStatus))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListBackupCodes 查询备用码剩余数量与生成时间（不返回明文）
+func (c *MfaServiceHTTPClientImpl) ListBackupCodes(ctx context.Context, in *v1.ListBackupCodesRequest, opts ...http.CallOption) (*v1.ListBackupCodesResponse, error) {
+	var out v1.ListBackupCodesResponse
+	pattern := "/admin/v1/mfa/backup-codes"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationMfaServiceListBackupCodes))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

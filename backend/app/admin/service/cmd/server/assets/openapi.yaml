@@ -4213,6 +4213,38 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /admin/v1/mfa/backup-codes:
+        get:
+            tags:
+                - MfaService
+            description: 查询备用码剩余数量与生成时间（不返回明文）
+            operationId: MfaService_ListBackupCodes
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListBackupCodesResponse'
+    /admin/v1/mfa/backup-codes/generate:
+        post:
+            tags:
+                - MfaService
+            description: 生成/刷新一次性备用码（返回明文，仅展示一次；需当前 TOTP 码 step-up）
+            operationId: MfaService_GenerateBackupCodes
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GenerateBackupCodesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GenerateBackupCodesResponse'
     /admin/v1/mfa/disable:
         post:
             tags:
@@ -10741,7 +10773,9 @@ components:
                     type: string
                 userId:
                     type: string
-                    description: "管理端重置：指定目标用户（不传=操作当前登录用户）。\r\n 仅平台管理员可指定他人，用于用户认证器丢失时的救援解绑（按 method 清空该用户全部因子）。"
+                    description: |-
+                        管理端重置：指定目标用户（不传=操作当前登录用户）。
+                         仅平台管理员可指定他人，用于用户认证器丢失时的救援解绑（按 method 清空该用户全部因子）。
             description: Disable / remove
         DistributionItem:
             type: object
@@ -11072,6 +11106,28 @@ components:
                     type: string
                     description: 登录账号或绑定邮箱
             description: 忘记密码 - 请求（identifier 为已绑定的邮箱）
+        GenerateBackupCodesRequest:
+            type: object
+            properties:
+                count:
+                    type: integer
+                    description: 生成备份码数量
+                    format: int32
+                totpCode:
+                    type: string
+                    description: 当前 TOTP 验证码
+            description: 备份码管理
+        GenerateBackupCodesResponse:
+            type: object
+            properties:
+                codes:
+                    type: array
+                    items:
+                        type: string
+                    description: 明文备份码：仅返回一次，客户端需提示用户保存
+                generatedAt:
+                    type: string
+                    format: date-time
         GenerateCaptchaResponse:
             type: object
             properties:
@@ -11847,6 +11903,16 @@ components:
                 total:
                     type: string
             description: 查询列表 - 回应
+        ListBackupCodesResponse:
+            type: object
+            properties:
+                remaining:
+                    type: integer
+                    description: 仅返回元信息（剩余可用数量），不返回明文
+                    format: int32
+                generatedAt:
+                    type: string
+                    format: date-time
         ListBiDashboardResponse:
             type: object
             properties:
@@ -14892,6 +14958,11 @@ components:
                 operationId:
                     type: string
                     description: 临时操作 id，用于 ConfirmEnrollMethod / 后续验证
+                backupCodes:
+                    type: array
+                    items:
+                        type: string
+                    description: 一次性备用恢复码明文（仅本次响应返回；服务端仅保存哈希，确认绑定后生效）
         StatusDistributionResponse:
             type: object
             properties:

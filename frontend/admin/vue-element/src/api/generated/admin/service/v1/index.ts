@@ -6447,6 +6447,14 @@ export interface MfaService {
   ConfirmEnrollMethod(
     request: authenticationservicev1_ConfirmEnrollMethodRequest,
   ): Promise<authenticationservicev1_ConfirmEnrollMethodResponse>;
+  // 生成/刷新一次性备用码（返回明文，仅展示一次；需当前 TOTP 码 step-up）
+  GenerateBackupCodes(
+    request: authenticationservicev1_GenerateBackupCodesRequest,
+  ): Promise<authenticationservicev1_GenerateBackupCodesResponse>;
+  // 查询备用码剩余数量与生成时间（不返回明文）
+  ListBackupCodes(
+    request: authenticationservicev1_ListBackupCodesRequest,
+  ): Promise<authenticationservicev1_ListBackupCodesResponse>;
   // 禁用/移除已注册 MFA 凭证。
   // 注意：kratos http 生成器不支持 DELETE 请求体（handler 只 BindQuery），
   // 而 TS 生成器默认把 message 序列化为 body——为两端一致改用 POST + body。
@@ -6521,6 +6529,22 @@ export function createMfaServiceClient(
         service: 'MfaService',
         method: 'ConfirmEnrollMethod',
       }) as Promise<authenticationservicev1_ConfirmEnrollMethodResponse>;
+    },
+    GenerateBackupCodes(request) {
+      const path = `/admin/v1/mfa/backup-codes/generate`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MfaService',
+        method: 'GenerateBackupCodes',
+      }) as Promise<authenticationservicev1_GenerateBackupCodesResponse>;
+    },
+    ListBackupCodes(_request) {
+      const path = `/admin/v1/mfa/backup-codes`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MfaService',
+        method: 'ListBackupCodes',
+      }) as Promise<authenticationservicev1_ListBackupCodesResponse>;
     },
     DisableMFA(request) {
       const path = `/admin/v1/mfa/disable`;
@@ -6603,6 +6627,8 @@ export type authenticationservicev1_StartEnrollMethodRequest = {
 };
 
 export type authenticationservicev1_StartEnrollMethodResponse = {
+  // 一次性备用恢复码明文（仅本次响应返回；服务端仅保存哈希，确认绑定后生效）
+  backupCodes: string[] | undefined;
   expiresAt?: wellKnownTimestamp;
   // 临时操作 id，用于 ConfirmEnrollMethod / 后续验证
   operationId: string | undefined;
@@ -6658,6 +6684,29 @@ export type authenticationservicev1_WebAuthnAssertion = {
 export type authenticationservicev1_ConfirmEnrollMethodResponse = {
   credentialId: string | undefined;
   success: boolean | undefined;
+};
+
+// 备份码管理
+export type authenticationservicev1_GenerateBackupCodesRequest = {
+  // 要生成的数量
+  count?: number;
+  // step-up：当前有效 TOTP 验证码（重新生成备用码时必填）
+  totpCode: string | undefined;
+};
+
+export type authenticationservicev1_GenerateBackupCodesResponse = {
+  // 明文备份码：仅返回一次，客户端需提示用户保存
+  codes: string[] | undefined;
+  generatedAt?: wellKnownTimestamp;
+};
+
+export type authenticationservicev1_ListBackupCodesRequest = {
+};
+
+export type authenticationservicev1_ListBackupCodesResponse = {
+  generatedAt?: wellKnownTimestamp;
+  // 仅返回元信息（剩余可用数量），不返回明文
+  remaining: number | undefined;
 };
 
 // Disable / remove

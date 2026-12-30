@@ -49,5 +49,13 @@
 	"hidePassword": "Hide password",
 	"themeToggle": "Toggle light and dark theme",
 	"languageToggle": "Switch interface language",
-	"captchaRefreshLabel": "Refresh captcha"
+	"captchaRefreshLabel": "Refresh captcha",
+	"mfaModeLabel": "Verification method",
+	"mfaTotpMode": "Authenticator code",
+	"mfaBackupMode": "Backup code",
+	"mfaBackupSubtitle": "Enter a one-time backup recovery code saved when MFA was enabled. Each code can be used only once.",
+	"mfaBackupCodeLabel": "Backup recovery code",
+	"mfaBackupCodePlaceholder": "e.g. ABCD-EFGH",
+	"mfaCodeFormatError": "Enter a 6-digit authenticator code",
+	"mfaBackupCodeFormatError": "A backup code is 8 characters, optionally with a hyphen"
 }
