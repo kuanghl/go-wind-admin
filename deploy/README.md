@@ -6,6 +6,7 @@
 |---|---|---|
 | `deploy/local-test/` | 本机快速验证：后端 + 按需启动 4 个前端中的任意一个/多个 | [`local-test/README.md`](./local-test/README.md) |
 | `deploy/production/` | 新机器正式上线：HTTPS、密钥生成、备份、版本更新与回滚 | [`production/README.md`](./production/README.md) |
+| `deploy/docs-offline/` | 离线构建项目文档静态站点（VuePress 2 + 官方同款默认主题，无外链/字体/CDN 依赖） | [`docs-offline/README.md`](./docs-offline/README.md) |
 
 ---
 
