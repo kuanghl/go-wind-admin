@@ -1,6 +1,6 @@
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
-import { encryptPasswordEnvelope, setCaptchaHeaders } from '@go-wind/admin-core';
+import { setCaptchaHeaders } from '@go-wind/admin-core';
 import type {
 	authenticationservicev1_LoginResponse,
 	identityservicev1_User,
@@ -15,7 +15,7 @@ import {
 import { fetchMyPermissionCode } from '#api/hooks/admin-portal.js';
 import { fetchUserProfile } from '#api/hooks/user-profile.js';
 import { clearDictionaries, preloadDictionaries } from './dict.svelte.js';
-import { env } from './env';
+import { encryptPasswordForTransfer } from './password';
 import { clearTenant } from './tenant.svelte';
 import { clearCachedPages } from '#lib/stores/keepalive.svelte.js';
 import { connectSse, disconnectSse, reconnectSse } from './sse';
@@ -110,7 +110,7 @@ export async function login(
 		if (captcha) {
 			setCaptchaHeaders(captcha.id, captcha.value);
 		}
-		const encrypted = await encryptPasswordEnvelope(params.password ?? '', env.passwordRsaPub);
+		const encrypted = await encryptPasswordForTransfer(params.password ?? '');
 		const resp = await loginRequest({
 			username: params.username,
 			password: encrypted,

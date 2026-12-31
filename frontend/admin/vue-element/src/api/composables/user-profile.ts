@@ -4,7 +4,7 @@ import {
   useQuery,
   type UseQueryOptions,
 } from "@tanstack/vue-query";
-import { encryptPasswordEnvelope } from "@/utils";
+import { encryptPasswordForTransfer } from "@/utils/password";
 import type {
   identityservicev1_User,
   identityservicev1_ChangePasswordRequest,
@@ -63,8 +63,8 @@ export function useChangePassword(
     // 后端 NeedDecrypt 要求 AES 密文传输（与登录同规），明文会被当密文解密导致校验必败
     mutationFn: async (data) =>
       apiClient.userProfileService.ChangePassword({
-        oldPassword: await encryptPasswordEnvelope(data.oldPassword ?? "", import.meta.env.VITE_PASSWORD_RSA_PUB ?? ""),
-        newPassword: await encryptPasswordEnvelope(data.newPassword ?? "", import.meta.env.VITE_PASSWORD_RSA_PUB ?? ""),
+        oldPassword: await encryptPasswordForTransfer(data.oldPassword ?? ""),
+        newPassword: await encryptPasswordForTransfer(data.newPassword ?? ""),
       }),
     ...options,
   });

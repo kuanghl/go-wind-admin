@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import { encryptPasswordEnvelope } from '@go-wind/admin-core';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-	import { env } from '#lib/core/env.js';
+	import { encryptPasswordForTransfer } from '#lib/core/password.js';
 	import { getErrorMsg } from '#lib/core/errors.js';
 	import { t } from '#lib/core/i18n.svelte.js';
 	import { forgotPasswordRequest, resetPasswordByCodeRequest } from '#api/hooks/auth.js';
@@ -39,7 +38,7 @@
 		if (submitting || !resetCode.trim() || !newPassword) return;
 		submitting = true;
 		try {
-			const encrypted = await encryptPasswordEnvelope(newPassword, env.passwordRsaPub);
+			const encrypted = await encryptPasswordForTransfer(newPassword);
 			await resetPasswordByCodeRequest({
 				identifier: identifier.trim(),
 				code: resetCode.trim(),

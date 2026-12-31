@@ -48,10 +48,43 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
+/**
+ * 非安全上下文（HTTP + 非 localhost IP）无 crypto.subtle，用纯 JS 的 node-forge
+ * 生成同格式 rsa-v1 信封（懒加载，仅 HTTP 访问时下载该 chunk）。
+ */
+async function encryptPasswordEnvelopeWithForge(password: string, rsaPubB64: string): Promise<string> {
+  const forge = (await import("node-forge")).default;
+  const pem = "-----BEGIN PUBLIC KEY-----\n" +
+    rsaPubB64.replace(/-----BEGIN PUBLIC KEY-----/g, "")
+      .replace(/-----END PUBLIC KEY-----/g, "")
+      .replace(/\s+/g, "")
+      .replace(/(.{64})/g, "$1\n").trim() +
+    "\n-----END PUBLIC KEY-----";
+  const publicKey = forge.pki.publicKeyFromPem(pem);
+  const aesKey = forge.random.getBytesSync(32);
+  const nonce = forge.random.getBytesSync(12);
+  const cipher = forge.cipher.createCipher("AES-GCM", aesKey);
+  cipher.start({ iv: nonce, tagLength: 128 });
+  cipher.update(forge.util.createBuffer(forge.util.encodeUtf8(password)));
+  cipher.finish();
+  // WebCrypto AES-GCM 输出为 ciphertext||tag，forge 的 output 不含 tag，需拼接。
+  const tag = (cipher as unknown as { mode: { tag: { getBytes(): string } } }).mode.tag;
+  const encrypted = cipher.output.getBytes() + tag.getBytes();
+  const wrapped = publicKey.encrypt(aesKey, "RSA-OAEP", { md: forge.md.sha256.create() });
+  return (
+    "rsa-v1:" + forge.util.encode64(wrapped) + ":" +
+    forge.util.encode64(nonce) + ":" +
+    forge.util.encode64(encrypted)
+  );
+}
+
 /** 信封加密。公钥未配置时抛错（构建期必须注入 VITE_PASSWORD_RSA_PUB）。 */
 export async function encryptPasswordEnvelope(password: string): Promise<string> {
   if (!PASSWORD_RSA_PUB_B64) {
     throw new Error("VITE_PASSWORD_RSA_PUB is not set in environment");
+  }
+  if (!globalThis.crypto?.subtle) {
+    return encryptPasswordEnvelopeWithForge(password, PASSWORD_RSA_PUB_B64);
   }
   // 解析 SPKI DER：容忍完整 PEM 头尾与换行空白，统一为裸 base64 再解码。
   const compact = PASSWORD_RSA_PUB_B64

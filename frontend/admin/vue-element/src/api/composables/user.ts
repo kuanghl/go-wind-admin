@@ -20,7 +20,7 @@ import { makeUpdateMask, type PaginationQuery } from "@go-wind/admin-core";
 import { apiClient } from "@/api/client";
 import { queryClient } from "@/plugins/vue-query";
 import { i18n } from "@go-wind/admin-element";
-import { encryptPasswordEnvelope } from "@/utils";
+import { encryptPasswordForTransfer } from "@/utils/password";
 
 const t = i18n.global.t;
 
@@ -112,7 +112,7 @@ export function useCreateUser(
       apiClient.userService.Create({
         data,
         password: password
-          ? await encryptPasswordEnvelope(String(password), import.meta.env.VITE_PASSWORD_RSA_PUB ?? "")
+          ? await encryptPasswordForTransfer(String(password))
           : undefined,
       }),
     ...options,
@@ -143,7 +143,7 @@ export function useUpdateUser(
       return apiClient.userService.Update({
         id,
         data: data as any,
-        password: password ? await encryptPasswordEnvelope(String(password), import.meta.env.VITE_PASSWORD_RSA_PUB ?? "") : undefined,
+        password: password ? await encryptPasswordForTransfer(String(password)) : undefined,
         updateMask: makeUpdateMask(Object.keys(data)),
       });
     },
@@ -178,7 +178,7 @@ export function useEditUserPassword(
     mutationFn: async (data) =>
       apiClient.userService.EditUserPassword({
         ...data,
-        newPassword: data.newPassword ? await encryptPasswordEnvelope(data.newPassword, import.meta.env.VITE_PASSWORD_RSA_PUB ?? "") : data.newPassword,
+        newPassword: data.newPassword ? await encryptPasswordForTransfer(data.newPassword) : data.newPassword,
       }),
     ...options,
   });

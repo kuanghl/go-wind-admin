@@ -26,7 +26,7 @@ import {
   i18n,
 } from "@go-wind/admin-element";
 import { RequestClient } from "@go-wind/admin-core";
-import { encryptPasswordEnvelope } from "@go-wind/admin-core";
+import { encryptPasswordForTransfer } from "@/utils/password";
 import { router, setupRouter } from "@/router";
 import { localesMap } from "@/locales";
 import { login as authLogin, logout as authLogout, generateCaptcha as authGenerateCaptcha, getMyPermissionCode, getMe, verifyMfaMutation, refreshToken as refreshTokenService } from "@/api/composables";
@@ -101,7 +101,7 @@ async function bootstrap(namespace: string) {
     },
     fetchAccessCodes: () => getMyPermissionCode(),
     generateCaptcha: () => authGenerateCaptcha(),
-    encryptPassword: (plain) => encryptPasswordEnvelope(plain, import.meta.env.VITE_PASSWORD_RSA_PUB ?? ""),
+    encryptPassword: (plain) => encryptPasswordForTransfer(plain),
   });
   // 路由跳转编排注入（登录落地/MFA 挑战页/登出回登录页）
   setAppRouter(router);
